@@ -1612,7 +1612,7 @@ public class SiteAuditorService
 		var docType = _Services.ContentTypeService.Get(ElementAlias);
 		if (docType != null)
 		{
-			var properties = docType.PropertyTypes;
+			var properties = docType.CompositionPropertyTypes;
 
 			foreach (var property in properties)
 			{
