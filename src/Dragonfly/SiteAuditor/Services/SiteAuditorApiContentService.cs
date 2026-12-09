@@ -272,6 +272,39 @@ public class SiteAuditorApiContentService(
 
 	#endregion
 
+	#region GetBlockContentWithValues
+
+	internal string GetBlockContentWithValues(HttpContext HttpContext, string PropertyAlias, bool PublishedOnly = false, int NodeId = 0, string BlockPropertyAlias = "", string Search = "")
+	{
+		//Setup
+		var pvPath = _RazorFilesPath + "BlockContentWithValuesTable.cshtml";
+		var saService = SiteAuditorService;
+
+		//GET DATA TO DISPLAY
+		var status = new StatusMessage(true);
+		var blockValues = saService.GetBlockPropertyValues(PropertyAlias, PublishedOnly, NodeId, BlockPropertyAlias);
+
+		//VIEW DATA 
+		var model = blockValues;
+		var viewData = new Dictionary<string, object>();
+		var standardInfo = _StandardViewInfo;
+		standardInfo.DefaultSearchString = Search;
+		viewData.Add("StandardInfo", standardInfo);
+		viewData.Add("Status", status);
+		viewData.Add("PropertyAlias", PropertyAlias);
+		viewData.Add("PublishedOnly", PublishedOnly);
+		viewData.Add("NodeId", NodeId);
+		viewData.Add("BlockPropertyAlias", BlockPropertyAlias);
+
+		//RENDER
+		var htmlTask = ViewRenderService.RenderToStringAsync(HttpContext, pvPath, model, viewData);
+
+		//RETURN HTML
+		return htmlTask.Result;
+	}
+
+	#endregion
+
 	#region GetContentWithValues
 
 	internal string GetContentWithValues(HttpContext HttpContext, string PropertyAlias = "", bool PublishedOnly = false, string Search = "")
@@ -299,6 +332,7 @@ public class SiteAuditorApiContentService(
 
 		//Get matching Property data
 		var contentNodes = saService.GetContentWithProperty(PropertyAlias, PublishedOnly);
+		var blockValues = saService.GetBlockPropertyValues(PropertyAlias, PublishedOnly);
 
 		//VIEW DATA 
 		var model = contentNodes;
@@ -309,6 +343,7 @@ public class SiteAuditorApiContentService(
 		viewData.Add("Status", status);
 		viewData.Add("PropertyAlias", PropertyAlias);
 		viewData.Add("PublishedOnly", PublishedOnly);
+		viewData.Add("BlockValues", blockValues);
 
 		//RENDER
 		var htmlTask = ViewRenderService.RenderToStringAsync(HttpContext, pvPath, model, viewData);

@@ -28,6 +28,7 @@ using Umbraco.Extensions;
 
 using Dragonfly.NetHelperServices;
 using Dragonfly.NetModels;
+using Dragonfly.SiteAuditor.Helpers;
 using Dragonfly.SiteAuditor.Models;
 using Dragonfly.UmbracoHelpers;
 
@@ -569,6 +570,79 @@ public class SiteAuditorService
 			var contentWithProp = allContent.Where(n => n.HasProperty(PropertyAlias)).ToList();
 			return ConvertIContentToAuditableContent(contentWithProp);
 		}
+	}
+
+	/// <summary>
+	/// Finds values of a property stored inside blocks (Block List, Block Grid, Rich Text blocks, and blocks nested in those) on all content nodes
+	/// </summary>
+	/// <param name="PropertyAlias">Alias of the element type property to look for</param>
+	/// <param name="PublishedOnly">If true, only published nodes are checked, using their published values; otherwise the current (draft) values are used</param>
+	/// <param name="NodeId">If greater than 0, only this content node is checked</param>
+	/// <param name="NodePropertyAlias">If not empty, only blocks within this property of the content node are checked</param>
+	public List<AuditableBlockPropertyValue> GetBlockPropertyValues(string PropertyAlias, bool PublishedOnly, int NodeId = 0, string NodePropertyAlias = "")
+	{
+		var results = new List<AuditableBlockPropertyValue>();
+		var elementTypes = new Dictionary<Guid, IContentType?>();
+
+		IContentType? GetElementType(Guid Key)
+		{
+			if (!elementTypes.TryGetValue(Key, out var contentType))
+			{
+				contentType = _Services.ContentTypeService!.Get(Key);
+				elementTypes[Key] = contentType;
+			}
+
+			return contentType;
+		}
+
+		IEnumerable<IContent> contentToCheck;
+		if (NodeId > 0)
+		{
+			var node = _Services.ContentService!.GetById(NodeId);
+			contentToCheck = node != null ? new List<IContent> { node } : new List<IContent>();
+		}
+		else
+		{
+			contentToCheck = _AllContent.Any() ? _AllContent : GetAllContent();
+		}
+
+		foreach (var content in contentToCheck.Where(n => !PublishedOnly || n.Published))
+		{
+			AuditableContent? auditableContent = null;
+
+			var properties = NodePropertyAlias != ""
+				? content.Properties.Where(p => string.Equals(p.Alias, NodePropertyAlias, StringComparison.OrdinalIgnoreCase))
+				: content.Properties;
+
+			foreach (var property in properties)
+			{
+				foreach (var propertyValue in property.Values)
+				{
+					var storedValue = PublishedOnly ? propertyValue.PublishedValue : propertyValue.EditedValue;
+
+					foreach (var match in BlockPropertyFinder.Find(property.Alias, storedValue, PropertyAlias))
+					{
+						auditableContent ??= ConvertIContentToAuditableContent(content);
+						var elementType = GetElementType(match.ElementTypeKey);
+
+						results.Add(new AuditableBlockPropertyValue
+						{
+							Node = auditableContent,
+							NodePropertyAlias = property.Alias,
+							Location = BlockPropertyFinder.FormatLocation(match.Path, key => GetElementType(key)?.Name ?? key.ToString()),
+							ElementTypeAlias = elementType?.Alias ?? match.ElementTypeKey.ToString(),
+							ElementTypeName = elementType?.Name ?? "",
+							BlockKey = match.BlockKey,
+							IsSettings = match.IsSettings,
+							Culture = match.Culture ?? propertyValue.Culture,
+							Value = match.Value
+						});
+					}
+				}
+			}
+		}
+
+		return results;
 	}
 
 	internal List<AuditableContent> LoopForAuditableContentNodes(IContent ThisNode)

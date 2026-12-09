@@ -48,7 +48,10 @@
     <VersionPrefix>17.7.0</VersionPrefix>
     <VersionSuffix Condition="'$(Configuration)'=='Debug'">prerelease$([System.DateTime]::UtcNow.ToString(`yyyy-MM-dd-HH-mm`))</VersionSuffix>
     <PackageReleaseNotes>
-      Adding tests and small fixes
+      Adding tests, fixes and better block content handling
+      Fix: Media report no longer fails with a FormatException (media node paths now come from the media navigation structure)
+      Fix: Image thumbnails display on sites that use an Imaging HMACSecretKey (thumbnail URLs are now signed by Umbraco)
+      New: "Block Content with Values" report lists property values stored inside blocks (Block List, Block Grid, Rich Text blocks, nested blocks); "Content with Values" links to it for each block property holding the value
     </PackageReleaseNotes>
 
     <IncludeSymbols>True</IncludeSymbols>
