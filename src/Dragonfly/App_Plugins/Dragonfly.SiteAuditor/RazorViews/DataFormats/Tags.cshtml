@@ -17,7 +17,7 @@
             {
                 var tagUrl = Dragonfly.NetHelpers.Urls.AppendQueryStringToUrl(requestUri, tagFilterName, tag);
 
-                <a href="@tagUrl"><span class="label label-primary">@tag</span></a>
+                <a href="@tagUrl"><span class="badge badge-primary">@tag</span></a>
             }
         }
         else
@@ -32,7 +32,7 @@
         {
             var tagUrl = Dragonfly.NetHelpers.Urls.AppendQueryStringToUrl(requestUri, tagFilterName, "none");
 
-            <a href="@tagUrl"><span class="label label-default">none</span></a>
+            <a href="@tagUrl"><span class="badge badge-secondary">none</span></a>
         }
         else
         {
