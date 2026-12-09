@@ -25,6 +25,7 @@ src/
     wwwroot/App_Plugins/         # Built frontend output (JS bundles, icons, umbraco-package.json)
     Directory.Packages.props     # Central NuGet version management for the package
   SiteAuditor.TestSite/          # Umbraco test site for local development (IIS, "Local" env)
+  SiteAuditor.Tests/             # xUnit tests (unit tests + checks on the packed .nupkg)
 ```
 
 ## Commands
@@ -32,8 +33,11 @@ src/
 ### .NET (run from `src/`)
 
 ```powershell
-# Build the package (always use Debug — Release triggers automatic nuget push via Custom.targets)
+# Build the package (Debug adds a -prerelease{timestamp} suffix; builds also pack, via GeneratePackageOnBuild)
 dotnet build Dragonfly/Dragonfly.csproj -c Debug
+
+# Run the tests (from the repo root; global.json opts in to Microsoft.Testing.Platform)
+dotnet test --project src/SiteAuditor.Tests/SiteAuditor.Tests.csproj
 
 # Run the test site (starts Umbraco at https://localhost:44394 by default)
 dotnet run --project SiteAuditor.TestSite/SiteAuditor.TestSite.csproj
@@ -42,7 +46,7 @@ dotnet run --project SiteAuditor.TestSite/SiteAuditor.TestSite.csproj
 dotnet pack Dragonfly/Dragonfly.csproj -c Debug
 ```
 
-> **Warning:** Never run `dotnet build` or `dotnet pack` with `-c Release` unless intentionally publishing to NuGet.org. `Custom.targets` runs `nuget.exe push` to `https://www.nuget.org` automatically after every Release build.
+Local builds never publish. `Custom.targets` only copies the `.nupkg` to `../../LocalNuGetPackages/` (skipped in CI). Publishing to NuGet.org happens only in `.github/workflows/release.yml` when Heather pushes a version tag; see `RELEASING.md`.
 
 ### TypeScript Client (run from `src/Dragonfly/Client/`)
 
@@ -54,6 +58,10 @@ npm run watch         # Watch mode for development
 # Regenerate the OpenAPI TypeScript client (requires the test site to be running)
 npm run generate-client
 ```
+
+Static files that must ship with the bundle (e.g. the `Dragonfly-SiteAuditor-128.png`/`.ico` icons) belong in `Client/public/`. Vite empties `wwwroot/App_Plugins/Dragonfly.SiteAuditor/` on every build, so anything placed there by hand is deleted.
+
+The built output in `wwwroot/` is committed. CI rebuilds it and fails if it differs (source maps excepted), so always commit the result of `npm run build` with any change under `Client/src` or `Client/public`.
 
 The `generate-client` script fetches the swagger JSON from the running test site at `https://localhost:44394/umbraco/swagger/dragonflysiteauditorui/swagger.json` and runs `@hey-api/openapi-ts`. All files in `src/Dragonfly/Client/src/api/` ending in `.gen.ts` are auto-generated — do not edit them directly.
 
@@ -149,3 +157,15 @@ The package reads an optional `DragonflySiteAuditor` section from `appsettings.j
 ```
 
 The log size settings prevent out-of-memory errors when Serilog log files grow large.
+
+## Definition of Done
+
+A change is done when:
+- `dotnet test --project src/SiteAuditor.Tests/SiteAuditor.Tests.csproj` passes (this also builds and packs the package).
+- If anything under `Client/` changed, `npm run build` was run and the `wwwroot/` output is committed.
+- A bug fix comes with a test that failed before the fix, where the code can be tested without a running Umbraco.
+- Release notes (`PackageReleaseNotes` in `Dragonfly.csproj`) describe user-visible changes.
+
+## Releases: Do Not
+
+Releases are Heather's decision. Agents may prepare branches, release notes and pull requests, but must never create or push git tags, create GitHub Releases, or push packages to NuGet. See `RELEASING.md`.
