@@ -31,15 +31,19 @@
   </PropertyGroup>
 
   <Target Name="CopyAppPlugins" BeforeTargets="Build">
+    <!-- Each copy first clears this package's own folder (not the whole App_Plugins folder), so files
+         removed or renamed in the source (such as hashed Vite bundles) don't pile up in the TestSite. -->
     <!-- Copy content-root App_Plugins (Razor views, lang, manifests) to TestSite content root -->
     <ItemGroup>
       <AppPluginsFiles Include="..\Dragonfly\App_Plugins\**\*" />
     </ItemGroup>
+    <RemoveDir Directories="$(ProjectDir)App_Plugins\Dragonfly.SiteAuditor" />
     <Copy SourceFiles="@(AppPluginsFiles)" DestinationFolder="$(ProjectDir)App_Plugins\%(RecursiveDir)" />
     <!-- Copy wwwroot App_Plugins (JS bundles, icons) to TestSite wwwroot so IIS serves them -->
     <ItemGroup>
       <WwwrootAppPluginsFiles Include="..\Dragonfly\wwwroot\App_Plugins\**\*" />
     </ItemGroup>
+    <RemoveDir Directories="$(ProjectDir)wwwroot\App_Plugins\Dragonfly.SiteAuditor" />
     <Copy SourceFiles="@(WwwrootAppPluginsFiles)" DestinationFolder="$(ProjectDir)wwwroot\App_Plugins\%(RecursiveDir)" />
   </Target>
 

@@ -15,7 +15,7 @@ src/
       Services/                  # Core service layer
       WebApi/                    # API controllers + config + route attribute
       Models/                    # Auditable* model classes
-    App_Plugins/Dragonfly.SiteAuditor/   # Backoffice assets (Dashboard.html, lang, package.manifest)
+    App_Plugins/Dragonfly.SiteAuditor/   # Server-side assets (Razor views only since 17.1.0)
       RazorViews/                # Razor .cshtml views — compiled into DLL (NOT in wwwroot)
     Client/                      # TypeScript/Vite frontend (new backoffice UI)
       src/
@@ -60,6 +60,8 @@ The `generate-client` script fetches the swagger JSON from the running test site
 The TestSite `.csproj` has a `CopyAppPlugins` target that copies both:
 - `Dragonfly/App_Plugins/` → `SiteAuditor.TestSite/App_Plugins/` (Razor views, lang, manifests — content root)
 - `Dragonfly/wwwroot/App_Plugins/` → `SiteAuditor.TestSite/wwwroot/App_Plugins/` (JS bundles, icons, umbraco-package.json)
+
+Before each copy it deletes the TestSite's own `Dragonfly.SiteAuditor` folder, so files removed or renamed in the package (such as hashed Vite bundles) don't pile up. Don't hand-edit files in the TestSite copies; they're overwritten on every build.
 
 ## Architecture
 
