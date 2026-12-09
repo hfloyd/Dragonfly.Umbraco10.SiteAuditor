@@ -14,6 +14,7 @@ using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.Membership;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Services;
+using Umbraco.Cms.Core.Services.Navigation;
 using Umbraco.Cms.Core.Web;
 
 using Umbraco.Cms.Web.Common;
@@ -26,6 +27,7 @@ public class AuditorInfoService
 	private readonly ILogger _logger;
 	private readonly IUmbracoContextAccessor _umbracoContextAccessor;
 	private readonly ServiceContext _services;
+	private readonly IMediaNavigationQueryService _mediaNavigationQueryService;
 
 	private readonly UmbracoHelper _umbracoHelper;
 
@@ -33,11 +35,13 @@ public class AuditorInfoService
 		ILogger<SiteAuditorService> logger
 		, IHttpContextAccessor contextAccessor
 		, ServiceContext serviceContext
+		, IMediaNavigationQueryService mediaNavigationQueryService
 		)
 	{
 
 		_logger = logger;
 		_services = serviceContext;
+		_mediaNavigationQueryService = mediaNavigationQueryService;
 
 	_umbracoHelper = contextAccessor.HttpContext!.RequestServices.GetRequiredService<UmbracoHelper>();
 	}
@@ -136,30 +140,35 @@ public class AuditorInfoService
 		return nodepathList;
 	}
 
+	/// <summary>
+	/// Takes a published media node and returns the full "path" to it using ancestor Node Names
+	/// </summary>
+	/// <remarks>
+	/// Uses the media navigation structure rather than IPublishedContent.Path, which is empty for media in Umbraco 17.
+	/// </remarks>
 	public IEnumerable<string> MediaNodePath(IPublishedContent IPubMedia)
 	{
-		var nodepathList = new List<string>();
-		string pathIdsCsv = IPubMedia.Path;
-		string[] pathIdsArray = pathIdsCsv.Split(',');
-
-		foreach (var sId in pathIdsArray)
+		if (!_mediaNavigationQueryService.TryGetAncestorsOrSelfKeys(IPubMedia.Key, out var ancestorsOrSelfKeys))
 		{
-			if (sId != "-1")
-			{
-				IPublishedContent? getNode = _umbracoHelper.Media(Convert.ToInt32(sId));
-				if (getNode != null)
-				{
-					var nodeName = getNode.Name;
-					if (nodeName != null)
-					{
-						nodepathList.Add(nodeName);
-					}
-				}
-				else
-				{
-					nodepathList.Add($"MISSING [{sId}]");
-				}
-			}
+			return new List<string>();
+		}
+
+		return NodePathNames(ancestorsOrSelfKeys, key => _umbracoHelper.Media(key)?.Name);
+	}
+
+	/// <summary>
+	/// Converts node keys (self first, then each ancestor up to the root) into node names ordered from root to self
+	/// </summary>
+	/// <param name="AncestorsOrSelfKeys">Keys as returned by a navigation query service's TryGetAncestorsOrSelfKeys</param>
+	/// <param name="GetNodeName">Looks up a node's name by key; returns null when the node isn't found</param>
+	internal static IEnumerable<string> NodePathNames(IEnumerable<Guid> AncestorsOrSelfKeys, Func<Guid, string?> GetNodeName)
+	{
+		var nodepathList = new List<string>();
+
+		foreach (var key in AncestorsOrSelfKeys.Reverse())
+		{
+			var nodeName = GetNodeName(key);
+			nodepathList.Add(nodeName ?? $"MISSING [{key}]");
 		}
 
 		return nodepathList;

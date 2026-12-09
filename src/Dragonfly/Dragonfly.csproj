@@ -49,6 +49,7 @@
     <VersionSuffix Condition="'$(Configuration)'=='Debug'">prerelease$([System.DateTime]::UtcNow.ToString(`yyyy-MM-dd-HH-mm`))</VersionSuffix>
     <PackageReleaseNotes>
       Adding tests and small fixes
+      Fix: Media report no longer fails with a FormatException (media node paths now come from the media navigation structure)
     </PackageReleaseNotes>
 
     <IncludeSymbols>True</IncludeSymbols>
