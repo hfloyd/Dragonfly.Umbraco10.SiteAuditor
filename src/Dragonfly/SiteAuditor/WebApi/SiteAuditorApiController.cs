@@ -131,6 +131,22 @@ public class SiteAuditorController(
 
 	#endregion
 
+	#region GetBlockContentWithValues
+
+	[HttpGet("GetBlockContentWithValues")]
+	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
+	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
+	public async Task<IActionResult> GetBlockContentWithValues(string PropertyAlias = "", bool PublishedOnly = false, int NodeId = 0, string BlockPropertyAlias = "", string Search = "")
+	{
+		if (!await IsBackOfficeAuthorizedAsync())
+			return UnauthorizedHtml();
+
+		var htmlContent = _SiteAuditorApiContentService.GetBlockContentWithValues(this.HttpContext, PropertyAlias, PublishedOnly, NodeId, BlockPropertyAlias, Search);
+		return Content(htmlContent, "text/html");
+	}
+
+	#endregion
+
 	#region GetMediaWithValues
 
 	[HttpGet("GetMediaWithValues")]
