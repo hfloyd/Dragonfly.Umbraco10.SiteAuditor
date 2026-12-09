@@ -93,7 +93,7 @@ Two distinct API surfaces in `WebApi/`:
    - `GetAllTemplatesAsHtmlTable`, `TemplateUsageReport`
    - `GetLogs`, `GetLogsAsHtmlTable`
 
-   Authorization is checked manually via `IsBackOfficeAuthorized()` (inherited from `DragonflyApiControllerBase`), returning an HTML error snippet rather than an HTTP 401 when not logged in.
+   Authorization is checked manually via `IsBackOfficeAuthorizedAsync()` (inherited from `DragonflyApiControllerBase`), returning an HTML error snippet with HTTP 401 when not logged in. The reports open in a new browser tab as plain GET requests, which carry no backoffice bearer token, so the signed-in user is read from the SiteAuditor report cookie (`WebApi/ReportAuthentication.cs`). That cookie is signed in whenever Umbraco's OpenIddict server issues or refreshes a backoffice token, cleared when the token is revoked, and only sent to `/umbraco/backoffice/Dragonfly`. `BackofficeUserAccessor.GetBackofficeUserAsync()` is the single place that decides who is signed in.
 
 2. **`SiteAuditorBackofficeUIApiController`** — the Umbraco-native backoffice UI API. Uses `[BackOfficeRoute("dragonflysiteauditorui/api/v{version:apiVersion}")]` and `[Authorize(Policy = AuthorizationPolicies.SectionAccessSettings)]`. Exposed under the `dragonflysiteauditorui` Swagger document. Currently has example endpoints (`ping`, `whatsTheTimeMrWolf`, `whatsMyName`, `whoAmI`). This is the API the TypeScript client communicates with.
 

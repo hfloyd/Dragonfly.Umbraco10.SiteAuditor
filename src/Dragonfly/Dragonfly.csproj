@@ -45,10 +45,10 @@
     <RootNamespace>Dragonfly</RootNamespace>
     <AssemblyName>Dragonfly.UmbracoSiteAuditor</AssemblyName>
 
-    <VersionPrefix>17.6.0</VersionPrefix>
+    <VersionPrefix>17.7.0</VersionPrefix>
     <VersionSuffix Condition="'$(Configuration)'=='Debug'">prerelease$([System.DateTime]::UtcNow.ToString(`yyyy-MM-dd-HH-mm`))</VersionSuffix>
     <PackageReleaseNotes>
-      Config cleanup
+      Adding tests and small fixes
     </PackageReleaseNotes>
 
     <IncludeSymbols>True</IncludeSymbols>
