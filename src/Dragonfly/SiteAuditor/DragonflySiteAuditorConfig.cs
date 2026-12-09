@@ -1,6 +1,7 @@
 ﻿namespace Dragonfly.SiteAuditor
 {
 	using System.Collections.Generic;
+	using Microsoft.Extensions.Configuration;
 
 
 	//const long MaxLogFileSizeInBytes = 10485760; // 10 MB
@@ -26,6 +27,46 @@
 		public List<string> ExcludeLevelsToManageLargeLogs { get; set; } = new List<string>();
 
 		#endregion
+
+		/// <summary>
+		/// Reads the DragonflySiteAuditor section from appsettings.
+		/// Any setting that is missing (or zero) falls back to its default, so a partial section
+		/// (e.g. only DataPath) does not leave the log size limits at 0.
+		/// </summary>
+		internal static DragonflySiteAuditorConfig FromConfiguration(IConfiguration AppSettings, out bool SectionExists)
+		{
+			var options = new DragonflySiteAuditorConfig();
+			var defaults = new DragonflySiteAuditorConfig();
+			defaults.SetDefaults();
+
+			var section = AppSettings.GetSection(DragonflySiteAuditor);
+			SectionExists = section.Exists();
+
+			if (!SectionExists)
+			{
+				options.SetDefaults();
+				return options;
+			}
+
+			section.Bind(options);
+
+			if (options.LimitProcessingLogsLargerThanBytes <= 0)
+			{
+				options.LimitProcessingLogsLargerThanBytes = defaults.LimitProcessingLogsLargerThanBytes;
+			}
+
+			if (options.NeverProcessLogsLargerThanBytes <= 0)
+			{
+				options.NeverProcessLogsLargerThanBytes = defaults.NeverProcessLogsLargerThanBytes;
+			}
+
+			if (!section.GetSection(nameof(ExcludeLevelsToManageLargeLogs)).Exists())
+			{
+				options.ExcludeLevelsToManageLargeLogs = defaults.ExcludeLevelsToManageLargeLogs;
+			}
+
+			return options;
+		}
 
 		public void SetDefaults()
 		{

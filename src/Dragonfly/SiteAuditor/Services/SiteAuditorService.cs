@@ -107,18 +107,11 @@ public class SiteAuditorService
 
 	private DragonflySiteAuditorConfig GetAppDataConfig()
 	{
-		var options = new DragonflySiteAuditorConfig();
+		var options = DragonflySiteAuditorConfig.FromConfiguration(_AppSettingsConfig, out var sectionExists);
 
-		var sectionConfig = _AppSettingsConfig.GetSection(DragonflySiteAuditorConfig.DragonflySiteAuditor);
-
-		if (!sectionConfig.Exists())
+		if (!sectionExists)
 		{
 			_Logger.LogWarning($"AppSettings Configuration section '{DragonflySiteAuditorConfig.DragonflySiteAuditor}' does not exist. Default values will be used.");
-			options.SetDefaults();
-		}
-		else
-		{
-			_AppSettingsConfig.GetSection(DragonflySiteAuditorConfig.DragonflySiteAuditor).Bind(options);
 		}
 
 		return options;

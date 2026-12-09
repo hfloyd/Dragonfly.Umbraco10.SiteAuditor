@@ -1,0 +1,38 @@
+# Releasing Dragonfly.Umbraco10.SiteAuditor
+
+Releases are published to NuGet by GitHub Actions (`.github/workflows/release.yml`) when a version tag is pushed. Building in Release on your own machine does **not** publish anything.
+
+Releases are the maintainer's decision. Agents (Claude or others) may prepare branches, release notes and pull requests, but never create or push tags, create GitHub Releases, or push packages to NuGet.
+
+## Versioning
+
+- The package major version matches the Umbraco major version (17.x = Umbraco 17).
+- The **git tag is the package version**: `17.6.1`, or `17.7.0-beta1` for a prerelease. No `v` prefix (branches already use `v17`, `v2`).
+- `VersionPrefix` in `src/Dragonfly/Dragonfly.csproj` only affects local Debug builds (`17.6.0-prerelease{timestamp}`). Keep it at the version you're working towards, but the tag is what gets published.
+
+## Checklist
+
+1. All changes for the release are merged into `master`, and the **CI** check on `master` is green.
+2. Update `PackageReleaseNotes` in `src/Dragonfly/Dragonfly.csproj` (and `VersionPrefix`, to keep local builds tidy). Merge that.
+3. Tag the commit on `master` and push the tag:
+   - Command line: `git checkout master && git pull`, then `git tag 17.6.1` and `git push origin 17.6.1`
+   - Visual Studio: Git Repository window, right-click the latest `master` commit, **New Tag**, then push the tag (Git > Push, or `git push origin 17.6.1`).
+4. Watch the **Release Package** run under the repository's Actions tab (about 5–10 minutes). It:
+   1. builds the backoffice client and fails if the committed `wwwroot` bundle is out of date,
+   2. builds and packs with the tag as the version and runs all tests, including checks on the `.nupkg` (version, front-end files, `buildTransitive` targets, compiled Razor views),
+   3. publishes to nuget.org using Trusted Publishing,
+   4. creates a GitHub Release with generated notes and the `.nupkg` attached (marked prerelease if the tag has a `-suffix`).
+5. Check the package page on nuget.org once it has been indexed (usually within 15 minutes).
+
+## If something fails
+
+- **Fails before "Push to NuGet":** nothing was published. Fix the problem on `master`, then either move the tag (`git tag -d 17.6.1`, `git push origin :refs/tags/17.6.1`, re-tag, push) or use the next patch number.
+- **"Push to NuGet" fails with a 403 or authentication error:** check the trusted publishing policy on nuget.org (repository `hfloyd/Dragonfly.Umbraco10.SiteAuditor`, workflow `release.yml`, no environment) is active, and that the `NUGET_USER` repository secret is `HFloyd`. A new policy is only temporarily active for 7 days until its first successful publish.
+- **Fails after the NuGet push (GitHub Release step):** the package is live. Create the GitHub Release by hand from the tag; do not re-tag.
+- **A bad version reached NuGet:** versions can't be deleted or replaced. Unlist it on nuget.org and release the next patch.
+
+## One-time setup
+
+- nuget.org trusted publishing policy: owner HFloyd, repository owner `hfloyd`, repository `Dragonfly.Umbraco10.SiteAuditor`, workflow file `release.yml`, scope "Push only new package versions".
+- Repository secret `NUGET_USER` = `HFloyd`.
+- Renaming `release.yml` or the repository requires updating the nuget.org policy.
