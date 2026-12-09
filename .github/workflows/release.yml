@@ -1,27 +1,86 @@
 name: Release Package
 
-# This action will start when a correctly formatted tag is pushed (e.g. 0.1.0)
+# Publishes to nuget.org when a version tag is pushed, e.g. 17.6.1 or 17.7.0-beta1 (no "v" prefix).
+# The tag is the package version. See RELEASING.md.
+# Publishing uses NuGet Trusted Publishing: no API key is stored. The nuget.org policy is tied to this
+# repository and this file name (release.yml), so renaming the file breaks publishing.
 
 on:
   push:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-*'
+
+permissions:
+  contents: write   # create the GitHub Release
+  id-token: write   # NuGet Trusted Publishing (OIDC)
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.ref_name }}
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
+      - name: Checkout
+        uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v2
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
-      - name: Build & Pack
-        run: dotnet pack src/HeatherPackageName/HeatherPackageName.csproj -c Release /p:Version=${{github.ref_name}}
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/Dragonfly/Client/package-lock.json
+
+      - name: Build backoffice client
+        working-directory: src/Dragonfly/Client
+        run: |
+          npm ci
+          npm run build
+
+      - name: Check committed client bundle is up to date
+        run: |
+          changes=$(git status --porcelain -- src/Dragonfly/wwwroot ':(exclude)*.map')
+          if [ -n "$changes" ]; then
+            echo "::error::The committed client bundle in src/Dragonfly/wwwroot is out of date. Rebuild, commit, and tag again."
+            echo "$changes"
+            exit 1
+          fi
+
+      - name: Build, pack and test
+        # Builds and packs with the tag as the version, then runs all tests, including the checks on the
+        # .nupkg itself. EXPECTED_PACKAGE_VERSION makes those checks confirm the package version matches the tag.
+        env:
+          EXPECTED_PACKAGE_VERSION: ${{ github.ref_name }}
+        run: dotnet test --project src/SiteAuditor.Tests/SiteAuditor.Tests.csproj -c Release -p:Version=${VERSION}
+
+      - name: NuGet login (Trusted Publishing)
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }}
 
       - name: Push to NuGet
-        run: dotnet nuget push **/*.nupkg -k ${{secrets.NUGET_API_KEY}} -s https://api.nuget.org/v3/index.json
+        run: |
+          dotnet nuget push "src/Dragonfly/bin/Release/Dragonfly.Umbraco10.SiteAuditor.${VERSION}.nupkg" \
+            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          if [[ "$VERSION" == *-* ]]; then prerelease="--prerelease"; fi
+          gh release create "$VERSION" \
+            "src/Dragonfly/bin/Release/Dragonfly.Umbraco10.SiteAuditor.${VERSION}.nupkg" \
+            --title "$VERSION" --generate-notes $prerelease
