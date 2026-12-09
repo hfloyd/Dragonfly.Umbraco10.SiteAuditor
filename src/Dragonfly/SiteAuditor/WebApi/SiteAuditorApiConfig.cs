@@ -30,6 +30,7 @@ internal class SiteAuditorApiConfig
 	internal const string ProjectAlias = "DragonflySiteAuditor";
 	internal const string ApiVersion = "1";
 	internal const string BackofficeUIApiName = "dragonflysiteauditorui";
+	internal const string ReportsBasePath = "/umbraco/backoffice/Dragonfly";
 
 	internal static string RazorFilesPath(SiteAuditorService SiteAuditorService)
 	{
@@ -57,7 +58,7 @@ internal class SiteAuditorApiConfig
 internal class SiteAuditorApiRouteAttribute : RouteAttribute
 {
 	public SiteAuditorApiRouteAttribute(string RoutePath)
-		: base($"/umbraco/backoffice/Dragonfly/{RoutePath.TrimStart('/')}")
+		: base($"{SiteAuditorApiConfig.ReportsBasePath}/{RoutePath.TrimStart('/')}")
 	{ }//"{SiteAuditorApiConfig.ProjectAlias}/api/v{SiteAuditorApiConfig.ApiVersion}/{RoutePath.TrimStart('/')}"
 }
 

@@ -1,55 +1,37 @@
 ﻿namespace Dragonfly.SiteAuditor;
 
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
-using Umbraco.Extensions;
-
-
-using UmbConstants = Umbraco.Cms.Core.Constants;
 
 
 public interface IBackofficeUserAccessor
 {
-    ClaimsIdentity BackofficeUser { get; }
+    Task<ClaimsIdentity> GetBackofficeUserAsync();
 }
 
-public class BackofficeUserAccessor(
-    IOptionsSnapshot<CookieAuthenticationOptions> cookieOptionsSnapshot
-    , IHttpContextAccessor httpContextAccessor
-    ) : IBackofficeUserAccessor
+public class BackofficeUserAccessor(IHttpContextAccessor httpContextAccessor) : IBackofficeUserAccessor
 {
-
-    public ClaimsIdentity BackofficeUser
+    /// <summary>
+    /// Returns the backoffice user signed in to the current request, or an unauthenticated identity.
+    /// This is the one place the reports decide who is signed in. The reports open as plain GET requests
+    /// in a new tab, which carry no backoffice bearer token, so the user is read from the report cookie
+    /// (see <see cref="ReportAuthentication"/>).
+    /// </summary>
+    public async Task<ClaimsIdentity> GetBackofficeUserAsync()
     {
-        get
-        {
-            var httpContext = httpContextAccessor.HttpContext;
+        var httpContext = httpContextAccessor.HttpContext;
 
-            if (httpContext == null)
-                return new ClaimsIdentity();
+        if (httpContext == null)
+            return new ClaimsIdentity();
 
-            var cookieOptions = cookieOptionsSnapshot.Get(UmbConstants.Security.BackOfficeAuthenticationType);
-            var backOfficeCookie = httpContext.Request.Cookies[cookieOptions.Cookie.Name!];
+        var result = await httpContext.AuthenticateAsync(ReportAuthentication.Scheme);
 
-            if (string.IsNullOrEmpty(backOfficeCookie))
-                return new ClaimsIdentity();
-
-            var unprotected = cookieOptions.TicketDataFormat.Unprotect(backOfficeCookie!);
-
-            if (unprotected == null)
-                return new ClaimsIdentity();
-
-            var backOfficeIdentity = unprotected!.Principal.GetUmbracoIdentity();
-
-            return backOfficeIdentity ?? new ClaimsIdentity();
-        }
+        return result.Principal?.Identity as ClaimsIdentity ?? new ClaimsIdentity();
     }
-
 }
 
 public class BackofficeUserAccessorComposer : IComposer

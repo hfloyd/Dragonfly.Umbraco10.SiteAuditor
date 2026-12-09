@@ -15,21 +15,20 @@ public abstract class DragonflyApiControllerBase(IBackofficeUserAccessor backoff
 {
     protected IBackofficeUserAccessor _backofficeUserAccessor { get; } = backofficeUserAccessor;
 
-    internal bool IsBackOfficeAuthorized()
+    internal async Task<bool> IsBackOfficeAuthorizedAsync()
     {
-        if (!_backofficeUserAccessor.BackofficeUser.IsAuthenticated)
-        {
-            return false;
-        }
+        var backofficeUser = await _backofficeUserAccessor.GetBackofficeUserAsync();
 
-        return true;
+        return backofficeUser.IsAuthenticated;
     }
 
-    internal string? CurrentBackofficeUserName()
+    internal async Task<string?> CurrentBackofficeUserNameAsync()
     {
-        if (IsBackOfficeAuthorized())
+        var backofficeUser = await _backofficeUserAccessor.GetBackofficeUserAsync();
+
+        if (backofficeUser.IsAuthenticated)
         {
-            return _backofficeUserAccessor.BackofficeUser.Name;
+            return backofficeUser.Name;
         }
         else
         {
@@ -37,11 +36,13 @@ public abstract class DragonflyApiControllerBase(IBackofficeUserAccessor backoff
         }
     }
 
-    internal BackOfficeUserInfo CurrentBackofficeUser()
+    internal async Task<BackOfficeUserInfo?> CurrentBackofficeUserAsync()
     {
-        if (IsBackOfficeAuthorized())
+        var backofficeUser = await _backofficeUserAccessor.GetBackofficeUserAsync();
+
+        if (backofficeUser.IsAuthenticated)
         {
-            return new BackOfficeUserInfo(_backofficeUserAccessor.BackofficeUser);
+            return new BackOfficeUserInfo(backofficeUser);
         }
         else
         {

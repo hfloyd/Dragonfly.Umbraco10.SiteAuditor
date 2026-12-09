@@ -51,9 +51,9 @@ public class SiteAuditorController(
 	[HttpGet("GetAllContentAsHtmlTable")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetAllContentAsHtmlTable(bool PublishedOnly = false, string Search = "")
+	public async Task<IActionResult> GetAllContentAsHtmlTable(bool PublishedOnly = false, string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetAllContentAsHtmlTable(this.HttpContext, PublishedOnly, Search);
@@ -64,9 +64,9 @@ public class SiteAuditorController(
 	[HttpGet("GetContentForDoctypeHtml")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetContentForDoctypeHtml(string DocTypeAlias = "", bool PublishedOnly = false, string Search = "")
+	public async Task<IActionResult> GetContentForDoctypeHtml(string DocTypeAlias = "", bool PublishedOnly = false, string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetContentForDoctypeHtml(this.HttpContext, DocTypeAlias, PublishedOnly, Search);
@@ -76,9 +76,9 @@ public class SiteAuditorController(
 	[HttpGet("GetContentForElementHtml")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetContentForElementHtml(string DocTypeAlias = "", bool PublishedOnly = false, string Search = "")
+	public async Task<IActionResult> GetContentForElementHtml(string DocTypeAlias = "", bool PublishedOnly = false, string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetContentForElementHtml(this.HttpContext, DocTypeAlias, PublishedOnly, Search);
@@ -92,9 +92,9 @@ public class SiteAuditorController(
 	[HttpGet("GetAllMediaAsHtmlTable")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetAllMediaAsHtmlTable(bool ShowImageThumbnails = false, string Search = "")
+	public async Task<IActionResult> GetAllMediaAsHtmlTable(bool ShowImageThumbnails = false, string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetAllMediaAsHtmlTable(this.HttpContext, ShowImageThumbnails, Search);
@@ -104,9 +104,9 @@ public class SiteAuditorController(
 	[HttpGet("GetMediaForTypeHtml")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetMediaForTypeHtml(string MediaTypeAlias = "", bool ShowImageThumbnails = false, string Search = "")
+	public async Task<IActionResult> GetMediaForTypeHtml(string MediaTypeAlias = "", bool ShowImageThumbnails = false, string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetMediaForTypeHtml(this.HttpContext, MediaTypeAlias, ShowImageThumbnails, Search);
@@ -120,9 +120,9 @@ public class SiteAuditorController(
 	[HttpGet("GetContentWithValues")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetContentWithValues(string PropertyAlias = "", bool PublishedOnly = false, string Search = "")
+	public async Task<IActionResult> GetContentWithValues(string PropertyAlias = "", bool PublishedOnly = false, string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetContentWithValues(this.HttpContext, PropertyAlias, PublishedOnly, Search);
@@ -136,9 +136,9 @@ public class SiteAuditorController(
 	[HttpGet("GetMediaWithValues")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetMediaWithValues(string PropertyAlias = "", string Search = "")
+	public async Task<IActionResult> GetMediaWithValues(string PropertyAlias = "", string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetMediaWithValues(this.HttpContext, PropertyAlias, Search);
@@ -152,9 +152,9 @@ public class SiteAuditorController(
 	[HttpGet("GetAllPropertiesAsHtmlTable")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetAllPropertiesAsHtmlTable(string Search = "")
+	public async Task<IActionResult> GetAllPropertiesAsHtmlTable(string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetAllPropertiesAsHtmlTable(this.HttpContext, Search);
@@ -164,9 +164,9 @@ public class SiteAuditorController(
 	[HttpGet("GetPropertiesForDoctypeHtml")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetPropertiesForDoctypeHtml(string DocTypeAlias = "", string Search = "")
+	public async Task<IActionResult> GetPropertiesForDoctypeHtml(string DocTypeAlias = "", string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetPropertiesForDoctypeHtml(this.HttpContext, DocTypeAlias, Search);
@@ -180,9 +180,9 @@ public class SiteAuditorController(
 	[HttpGet("GetAllDataTypesAsHtmlTable")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetAllDataTypesAsHtmlTable(string Search = "")
+	public async Task<IActionResult> GetAllDataTypesAsHtmlTable(string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetAllDataTypesAsHtmlTable(this.HttpContext, Search);
@@ -196,9 +196,9 @@ public class SiteAuditorController(
 	[HttpGet("GetAllDocTypesAsHtmlTable")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetAllDocTypesAsHtmlTable(string Search = "")
+	public async Task<IActionResult> GetAllDocTypesAsHtmlTable(string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetAllDocTypesAsHtmlTable(this.HttpContext, Search);
@@ -212,9 +212,9 @@ public class SiteAuditorController(
 	[HttpGet("GetContentForElementType")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetContentForElementType(string ElementTypeAlias = "", bool PublishedOnly = false, string Search = "")
+	public async Task<IActionResult> GetContentForElementType(string ElementTypeAlias = "", bool PublishedOnly = false, string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetContentForElementType(this.HttpContext, ElementTypeAlias, PublishedOnly, Search);
@@ -228,9 +228,9 @@ public class SiteAuditorController(
 	[HttpGet("GetAllTemplatesAsHtmlTable")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetAllTemplatesAsHtmlTable(string Search = "")
+	public async Task<IActionResult> GetAllTemplatesAsHtmlTable(string Search = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetAllTemplatesAsHtmlTable(this.HttpContext, Search);
@@ -244,9 +244,9 @@ public class SiteAuditorController(
 	[HttpGet("TemplateUsageReport")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult TemplateUsageReport()
+	public async Task<IActionResult> TemplateUsageReport()
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.TemplateUsageReport(this.HttpContext);
@@ -260,9 +260,9 @@ public class SiteAuditorController(
 	[HttpGet("GetLogs")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetLogs(DateTime? StartDate = null, DateTime? EndDate = null, int BatchBy = 0, [FromQuery] string PromotedProperties = "")
+	public async Task<IActionResult> GetLogs(DateTime? StartDate = null, DateTime? EndDate = null, int BatchBy = 0, [FromQuery] string PromotedProperties = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetLogs(this.HttpContext, StartDate, EndDate, BatchBy, PromotedProperties);
@@ -272,9 +272,9 @@ public class SiteAuditorController(
 	[HttpGet("GetLogsAsHtmlTable")]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status200OK)]
 	[ProducesResponseType(typeof(ContentResult), StatusCodes.Status401Unauthorized)]
-	public IActionResult GetLogsAsHtmlTable(DateTime StartDate, DateTime? EndDate = null, string PromotedProperties = "")
+	public async Task<IActionResult> GetLogsAsHtmlTable(DateTime StartDate, DateTime? EndDate = null, string PromotedProperties = "")
 	{
-		if (!IsBackOfficeAuthorized())
+		if (!await IsBackOfficeAuthorizedAsync())
 			return UnauthorizedHtml();
 
 		var htmlContent = _SiteAuditorApiContentService.GetLogsAsHtmlTable(this.HttpContext, StartDate, EndDate, PromotedProperties);
