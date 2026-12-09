@@ -4,7 +4,7 @@
     <File Path="../.github/README.md" />
     <File Path="../docs/README_nuget.md" />
     <File Path="Custom.targets" />
-    <File Path="Directory.Packages.props" />
+    <File Path="Dragonfly/Directory.Packages.props" />
 	 <File Path="example_appSettings.json" />
   </Folder>
     <Project Path="Dragonfly/Dragonfly.csproj" />
