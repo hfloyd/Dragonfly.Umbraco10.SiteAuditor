@@ -25,7 +25,7 @@
     <RepositoryUrl>https://github.com/hfloyd/Dragonfly.Umbraco10.SiteAuditor</RepositoryUrl>
 
     <PackageIcon>Dragonfly-SiteAuditor-128.png</PackageIcon>
-    <PackageTags>Umbraco;umbraco-marketplace;Umbraco-17;</PackageTags>
+    <PackageTags>Umbraco;umbraco-marketplace;Umbraco-18;</PackageTags>
 
   </PropertyGroup>
 
@@ -45,7 +45,7 @@
     <RootNamespace>Dragonfly</RootNamespace>
     <AssemblyName>Dragonfly.UmbracoSiteAuditor</AssemblyName>
 
-    <VersionPrefix>17.7.0</VersionPrefix>
+    <VersionPrefix>18.0.0</VersionPrefix>
     <VersionSuffix Condition="'$(Configuration)'=='Debug'">prerelease$([System.DateTime]::UtcNow.ToString(`yyyy-MM-dd-HH-mm`))</VersionSuffix>
     <PackageReleaseNotes>
       Adding tests, fixes and better block content handling
