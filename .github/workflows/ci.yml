@@ -1,13 +1,13 @@
 name: CI
 
-# Builds the package, the backoffice client and the tests on every push to master and every pull request.
-# Nothing here publishes anything.
+# Builds the package, the backoffice client and the tests on every push to master or a current/vNN version
+# branch, and on every pull request into them. Nothing here publishes anything.
 
 on:
   push:
-    branches: [master]
+    branches: [master, 'current/**']
   pull_request:
-    branches: [master]
+    branches: [master, 'current/**']
   workflow_dispatch:
 
 permissions:
