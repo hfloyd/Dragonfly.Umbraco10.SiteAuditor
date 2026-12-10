@@ -253,7 +253,7 @@
 		{
 			foreach (var mediaSrc in MediaSrcs)
 			{
-				var srcThumb = $"{mediaSrc}?width={imageWidth}&height={imageHeight}&rmode=max";
+				var srcThumb = mediaSrc.GetCropUrl(width: imageWidth, height: imageHeight, imageCropMode: ImageCropMode.Max);
 
 				<a href="@mediaSrc" title="Click to view full-sized image" target="_blank"><img src="@srcThumb" /></a>
 				<div><small><a href="@mediaSrc" title="Click to view full-sized image" target="_blank">@mediaSrc</a></small></div>

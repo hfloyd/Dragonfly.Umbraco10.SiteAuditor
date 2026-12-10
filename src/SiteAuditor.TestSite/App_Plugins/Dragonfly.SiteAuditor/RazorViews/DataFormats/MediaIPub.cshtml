@@ -20,7 +20,7 @@
 
 		if (IsImage(iPubMedia))
 		{
-			var mediaUrl = $"{iPubMedia.Url()}?width={imageWidth}&height={imageHeight}&rmode=max";
+			var mediaUrl = iPubMedia.Url().GetCropUrl(width: imageWidth, height: imageHeight, imageCropMode: ImageCropMode.Max);
 
 			<a href="@iPubMedia.Url()" title="Click to view full-sized image" target="_blank"><img src="@mediaUrl" class="thumbnail" /></a>
 		}
