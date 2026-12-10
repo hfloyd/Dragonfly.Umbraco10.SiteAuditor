@@ -4,6 +4,7 @@
 	-------------------
 	StandardInfo (object - StandardViewInfo)		: Version, Current environment, etc.
 	Status (object - StatusMessage)					: Status of operations
+	BlockValues (List<AuditableBlockPropertyValue>)	: Values of the property found inside blocks
 
 *@
 @{
@@ -14,6 +15,16 @@
 
 	IEnumerable<AuditableContent> contentList = Model.ToList();
 	var propertyAlias = Dragonfly.UmbracoHelpers.Mvc.GetSafeViewDataString(ViewData, "PropertyAlias");
+	var blockValues = Mvc.GetSafeViewData(ViewData, "BlockValues", new List<AuditableBlockPropertyValue>()) as List<AuditableBlockPropertyValue> ?? new List<AuditableBlockPropertyValue>();
+
+	// One row per content node property holding blocks which contain the property
+	var blockPropertyGroups = blockValues
+		.GroupBy(n => new { n.Node.NodeId, n.NodePropertyAlias })
+		.ToList();
+
+	var totalNodes = contentList.Select(n => n.NodeId)
+		.Union(blockValues.Select(n => n.Node.NodeId))
+		.Count();
 
 	var counter = 0;
 	var title = Dragonfly.UmbracoHelpers.Mvc.GetSafeViewDataString(ViewData, "Title", $"Nodes with Values for Property '{@propertyAlias}'");
@@ -29,7 +40,11 @@
 {
 	<p>Only Published Nodes</p>
 }
-<p>Total Nodes Returned: @contentList.Count()</p>
+<p>Total Nodes Returned: @totalNodes</p>
+@if (blockPropertyGroups.Any())
+{
+	<p>Block Properties Returned: @blockPropertyGroups.Count (holding @blockValues.Count block values for '@propertyAlias' - <a href="@BlockReportUrl(propertyAlias, paramPublishedOnly)" target="_blank">view all block values</a>)</p>
+}
 
 <table id="umbracodata" class="table table-striped table-bordered table-hover table-sm" cellspacing="0" style="width: 100%;">
 	<thead>
@@ -155,6 +170,70 @@
 			</tr>
 		}
 
+		@foreach (var blockGroup in blockPropertyGroups)
+		{
+			counter++;
+			var node = blockGroup.First().Node;
+			var blockPropertyAlias = blockGroup.Key.NodePropertyAlias;
+			var dtInfo = AuditorInfoService.GetPropertyDataTypeInfo(blockPropertyAlias, node.UmbContentNode);
+			var valueCount = blockGroup.Count();
+			<tr>
+
+				@*  // #*@
+				<td>@counter</td>
+
+				@*  //Actions*@
+				<td>
+					@{
+						Html.RenderPartial("/App_Plugins/Dragonfly.SiteAuditor/RazorViews/DataFormats/NodeActions.cshtml", node);
+					}
+				</td>
+
+				@*//Block Property Type*@
+				<td>
+					<div><b>@blockPropertyAlias</b> <small>(blocks containing "@propertyAlias")</small></div>
+					@{
+						Html.RenderPartial("/App_Plugins/Dragonfly.SiteAuditor/RazorViews/DataFormats/PropertyTypeInfo.cshtml", dtInfo);
+					}
+				</td>
+
+				@*//DocType*@
+				<td>
+					@{
+						Html.RenderPartial("/App_Plugins/Dragonfly.SiteAuditor/RazorViews/DataFormats/DocTypeInfo.cshtml", dtInfo);
+					}
+				</td>
+
+				@*//Node ID*@
+				<td>@node.NodeId</td>
+
+				@*//Node Path*@
+				<td>@node.NodePathAsCustomText()</td>
+
+				@*//Is Published?*@
+				<td>@node.IsPublished</td>
+
+				@*//Block Values Link*@
+				<td>
+					<a href="@BlockReportUrl(propertyAlias, paramPublishedOnly, node.NodeId, blockPropertyAlias)" target="_blank">@valueCount block value@(valueCount == 1 ? "" : "s") in '@blockPropertyAlias'</a>
+				</td>
+
+				@*//Value Length*@
+				<td></td>
+
+				@*//Has Value*@
+				<td>@blockGroup.Any(n => n.HasValue)</td>
+
+				@*//Date Last Updated*@
+				<td>
+					@{
+						Html.RenderPartial("/App_Plugins/Dragonfly.SiteAuditor/RazorViews/DataFormats/DateValue.cshtml", node.NodeUpdateDate);
+					}
+				</td>
+
+			</tr>
+		}
+
 	</tbody>
 	<tfoot>
 		<tr>
@@ -176,6 +255,21 @@
 
 
 @functions {
+	string BlockReportUrl(string PropertyAlias, bool PublishedOnly, int NodeId = 0, string BlockPropertyAlias = "")
+	{
+		var url = $"/umbraco/backoffice/Dragonfly/SiteAuditor/GetBlockContentWithValues?PropertyAlias={Uri.EscapeDataString(PropertyAlias)}";
+		if (PublishedOnly)
+		{
+			url += "&PublishedOnly=true";
+		}
+		if (NodeId > 0)
+		{
+			url += $"&NodeId={NodeId}&BlockPropertyAlias={Uri.EscapeDataString(BlockPropertyAlias)}";
+		}
+
+		return url;
+	}
+
 	bool PropertyHasValue(NodePropertyDataTypeInfo DtInfo, AuditableContent Node, string PropertyAlias, bool PublishedOnly)
 	{
 		if (DtInfo.PropertyData is null)
