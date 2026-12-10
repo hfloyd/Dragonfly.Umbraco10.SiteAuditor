@@ -7,16 +7,23 @@ Releases are the maintainer's decision. Agents (Claude or others) may prepare br
 ## Versioning
 
 - The package major version matches the Umbraco major version (17.x = Umbraco 17).
-- The **git tag is the package version**: `17.6.1`, or `17.7.0-beta1` for a prerelease. No `v` prefix (branches already use `v17`, `v2`).
+- The **git tag is the package version**: `17.6.1`, or `17.7.0-beta1` for a prerelease. No `v` prefix (branches already use `current/v17`, `v2`).
+
+## Branches
+
+- `master` holds the current Umbraco LTS version (Umbraco 17).
+- Each maintained Umbraco major has a `current/vNN` branch (`current/v17`, `current/v18`, ...). `current/v17` matches `master` while 17 is the LTS.
+- A release for a major is tagged on that major's branch: a 17.x tag on `master`, an 18.x tag on `current/v18`, and so on. In the steps below, "the release branch" means that branch.
+- Fixes that apply to several majors are made on one branch and cherry-picked to the others.
 - `VersionPrefix` in `src/Dragonfly/Dragonfly.csproj` only affects local Debug builds (`17.6.0-prerelease{timestamp}`). Keep it at the version you're working towards, but the tag is what gets published.
 
 ## Checklist
 
-1. All changes for the release are merged into `master`, and the **CI** check on `master` is green.
+1. All changes for the release are merged into the release branch, and the **CI** check on that branch is green.
 2. Update `PackageReleaseNotes` in `src/Dragonfly/Dragonfly.csproj` (and `VersionPrefix`, to keep local builds tidy). Merge that.
-3. Tag the commit on `master` and push the tag:
-   - Command line: `git checkout master && git pull`, then `git tag 17.6.1` and `git push origin 17.6.1`
-   - Visual Studio: Git Repository window, right-click the latest `master` commit, **New Tag**, then push the tag (Git > Push, or `git push origin 17.6.1`).
+3. Tag the commit on the release branch and push the tag:
+   - Command line (17.x example): `git checkout master && git pull`, then `git tag 17.6.1` and `git push origin 17.6.1`
+   - Visual Studio: Git Repository window, right-click the latest commit on the release branch, **New Tag**, then push the tag (Git > Push, or `git push origin 17.6.1`).
 4. Watch the **Release Package** run under the repository's Actions tab (about 5–10 minutes). It:
    1. builds the backoffice client and fails if the committed `wwwroot` bundle is out of date,
    2. builds and packs with the tag as the version and runs all tests, including checks on the `.nupkg` (version, front-end files, `buildTransitive` targets, compiled Razor views),
@@ -26,7 +33,7 @@ Releases are the maintainer's decision. Agents (Claude or others) may prepare br
 
 ## If something fails
 
-- **Fails before "Push to NuGet":** nothing was published. Fix the problem on `master`, then either move the tag (`git tag -d 17.6.1`, `git push origin :refs/tags/17.6.1`, re-tag, push) or use the next patch number.
+- **Fails before "Push to NuGet":** nothing was published. Fix the problem on the release branch, then either move the tag (`git tag -d 17.6.1`, `git push origin :refs/tags/17.6.1`, re-tag, push) or use the next patch number.
 - **"Push to NuGet" fails with a 403 or authentication error:** check the trusted publishing policy on nuget.org (repository `hfloyd/Dragonfly.Umbraco10.SiteAuditor`, workflow `release.yml`, no environment) is active, and that the `NUGET_USER` repository secret is `HFloyd`. A new policy is only temporarily active for 7 days until its first successful publish.
 - **Fails after the NuGet push (GitHub Release step):** the package is live. Create the GitHub Release by hand from the tag; do not re-tag.
 - **A bad version reached NuGet:** versions can't be deleted or replaced. Unlist it on nuget.org and release the next patch.
