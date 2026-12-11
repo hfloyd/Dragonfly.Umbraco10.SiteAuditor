@@ -10,6 +10,8 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     baseURL: baseUrl,
     storageState: authFile,
+    // The longest a single report page may take to load before it is recorded as a failure.
+    navigationTimeout: 5 * 60 * 1000,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
