@@ -3,7 +3,7 @@ const t = [
     name: "Dragonfly Umbraco 10 SiteAuditor Entrypoint",
     alias: "Dragonfly.SiteAuditor.Entrypoint",
     type: "backofficeEntryPoint",
-    js: () => import("./entrypoint-D2Fke-Xb.js")
+    js: () => import("./entrypoint-wapOiGcB.js")
   }
 ], i = [
   {
