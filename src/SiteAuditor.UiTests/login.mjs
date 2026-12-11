@@ -14,9 +14,11 @@ await page.goto(dashboardPath);
 await page.locator('dragonfly-site-auditor-dashboard').waitFor({ timeout: signInTimeoutMs });
 
 // The report cookie is set when the backoffice receives its token; confirm a report accepts it.
-const response = await page.request.get(`${reportPathPrefix}GetAllDataTypesAsHtmlTable`);
-if (!response.ok()) {
-  console.error(`Signed in, but a report returned HTTP ${response.status()}. Nothing was saved.`);
+// This goes through the browser (not page.request) so it trusts the same certificates the tests do.
+const reportPage = await context.newPage();
+const response = await reportPage.goto(`${reportPathPrefix}GetAllDataTypesAsHtmlTable`);
+if (!response?.ok()) {
+  console.error(`Signed in, but a report returned HTTP ${response?.status()}. Nothing was saved.`);
   await browser.close();
   process.exit(1);
 }
