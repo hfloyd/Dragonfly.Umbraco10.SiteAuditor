@@ -1,0 +1,14 @@
+{
+  "name": "siteauditor-uitests",
+  "private": true,
+  "description": "Playwright smoke test that opens every SiteAuditor report linked from the dashboard and fails on errors.",
+  "type": "module",
+  "scripts": {
+    "login": "node login.mjs",
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}
