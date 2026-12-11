@@ -48,12 +48,7 @@
     <VersionPrefix>18.0.0</VersionPrefix>
     <VersionSuffix Condition="'$(Configuration)'=='Debug'">prerelease$([System.DateTime]::UtcNow.ToString(`yyyy-MM-dd-HH-mm`))</VersionSuffix>
     <PackageReleaseNotes>
-      Adding tests, fixes and better block content handling
-      Fix: Media report no longer fails with a FormatException (media node paths now come from the media navigation structure)
-      Fix: Image thumbnails display on sites that use an Imaging HMACSecretKey (thumbnail URLs are now signed by Umbraco)
-      New: "Block Content with Values" report lists property values stored inside blocks (Block List, Block Grid, Rich Text blocks, nested blocks); "Content with Values" links to it for each block property holding the value
-      New: Reports show the formatted Block List/Block Grid contents for all content (draft values), not only for published content (e.g. "Content Using an Element Type" > All Content)
-      Change: "Content Using an Element Type" moved from the Document Types box to the Content box on the dashboard
+     First v18 release   
     </PackageReleaseNotes>
 
     <IncludeSymbols>True</IncludeSymbols>
