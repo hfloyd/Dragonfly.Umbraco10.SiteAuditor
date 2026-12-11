@@ -12,6 +12,10 @@ async function reportLinksOn(page: Page): Promise<string[]> {
 }
 
 test('every SiteAuditor report opens without errors', async ({ page }, testInfo) => {
+  // Visual Studio injects its Browser Link script into every page while debugging. That script can
+  // stay pending forever, so the page never fires "load". It is not part of SiteAuditor; answer it empty.
+  await page.route('**/_vs/browserLink', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+
   await test.step('open the dashboard', async () => {
     await page.goto(dashboardPath);
     await expect(
@@ -41,12 +45,16 @@ test('every SiteAuditor report opens without errors', async ({ page }, testInfo)
 
     await test.step(label, async () => {
       browserErrors = [];
-      const response = await page.goto(url);
-      await page.waitForLoadState('load');
-
       const problems: string[] = [];
-      const status = response?.status() ?? 0;
-      if (status >= 400 || status === 0) problems.push(`HTTP ${status}`);
+      let status = 0;
+      try {
+        const response = await page.goto(url);
+        status = response?.status() ?? 0;
+        if (status >= 400 || status === 0) problems.push(`HTTP ${status}`);
+      } catch (error) {
+        // A page that never finishes loading is recorded, and the run moves on to the next page.
+        problems.push(`did not finish loading: ${(error as Error).message.split('\n')[0]}`);
+      }
       problems.push(...browserErrors);
       if ((await page.locator('body').innerText()).trim() === '') problems.push('the page is empty');
 
@@ -58,7 +66,7 @@ test('every SiteAuditor report opens without errors', async ({ page }, testInfo)
         });
       }
 
-      if (depth < maxDepth && status < 400) {
+      if (depth < maxDepth && status > 0 && status < 400) {
         for (const link of await reportLinksOn(page)) {
           if (!seen.has(link)) {
             seen.add(link);
