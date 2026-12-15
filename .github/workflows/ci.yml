@@ -1,7 +1,9 @@
 name: CI
 
-# Builds the Umbraco 10-13 package (net6.0, net7.0, net8.0) on every push to current/v13 and on
-# every pull request into it. Nothing here publishes anything.
+# Builds the Umbraco 10-13 package (net6.0, net7.0, net8.0) on every push to current/v13 and on every
+# pull request into it. Nothing here publishes anything. The job is named build-and-test to match
+# current/v17's CI, because the "Protect current" ruleset requires a check with that name.
+# v13 has no client (Lit) build. Test projects under src/*.Tests run when they exist.
 
 on:
   push:
@@ -18,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
@@ -31,4 +33,24 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Build and pack
+        # GeneratePackageOnBuild is on, so building also packs. (dotnet pack alone skips the compile.)
         run: dotnet build src/Dragonfly/Dragonfly.csproj -c Release -p:ContinuousIntegrationBuild=true
+
+      - name: Test
+        run: |
+          shopt -s nullglob
+          projects=(src/*.Tests/*.csproj)
+          if [ ${#projects[@]} -eq 0 ]; then
+            echo "No test projects on this branch yet."
+            exit 0
+          fi
+          for p in "${projects[@]}"; do
+            dotnet test "$p" -c Release
+          done
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: nupkg
+          path: src/Dragonfly/bin/Release/*.nupkg
+          if-no-files-found: error
