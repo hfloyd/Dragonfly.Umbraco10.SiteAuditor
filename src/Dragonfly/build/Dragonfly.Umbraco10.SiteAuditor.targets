@@ -1,0 +1,29 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+    <!--
+        Packed into the NuGet package's buildTransitive folder (see Dragonfly.csproj), so it runs in the
+        consuming site's build. PackageReference never copies a package's content folder into a project,
+        so this copies the package's App_Plugins files (Razor views, lang files, package.manifest, icons)
+        into the site on every build. That keeps the site's views in step with the installed DLL.
+    -->
+    <Target Name="CopySiteAuditorAssets" BeforeTargets="Build">
+        <ItemGroup>
+            <SiteAuditorContentFiles Include="$(MSBuildThisFileDirectory)..\content\App_Plugins\Dragonfly.SiteAuditor\**\*.*" />
+        </ItemGroup>
+        <Message Text="Copying Dragonfly.SiteAuditor content files: #@(SiteAuditorContentFiles->Count()) files" Importance="high" />
+        <Copy
+            SourceFiles="@(SiteAuditorContentFiles)"
+            DestinationFiles="@(SiteAuditorContentFiles->'$(MSBuildProjectDirectory)\App_Plugins\Dragonfly.SiteAuditor\%(RecursiveDir)%(Filename)%(Extension)')"
+            SkipUnchangedFiles="true" />
+    </Target>
+
+    <!-- Removes the copied files on Clean, so a Rebuild never leaves views from an older package version behind -->
+    <Target Name="ClearSiteAuditorAssets" BeforeTargets="Clean">
+        <ItemGroup>
+            <SiteAuditorDir Include="$(MSBuildProjectDirectory)\App_Plugins\Dragonfly.SiteAuditor\" />
+        </ItemGroup>
+        <Message Text="Clear old Dragonfly.SiteAuditor files" Importance="high" />
+        <RemoveDir Directories="@(SiteAuditorDir)" />
+    </Target>
+
+</Project>
