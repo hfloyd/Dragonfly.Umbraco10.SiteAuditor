@@ -3,6 +3,8 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+##Dragonfly.SiteAuditor10 - v17 branch
+
 # Project-specific files/folders
 build/
 # src/Dragonfly/build holds the MSBuild targets that ship inside the NuGet package, not build output.
