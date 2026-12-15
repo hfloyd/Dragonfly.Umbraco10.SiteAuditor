@@ -31,4 +31,4 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Build and pack
-        run: dotnet pack src/Dragonfly/Dragonfly.csproj -c Release -p:ContinuousIntegrationBuild=true
+        run: dotnet build src/Dragonfly/Dragonfly.csproj -c Release -p:ContinuousIntegrationBuild=true

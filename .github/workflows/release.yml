@@ -45,7 +45,7 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Build and pack
-        run: dotnet pack src/Dragonfly/Dragonfly.csproj -c Release -p:Version=${VERSION} -p:ContinuousIntegrationBuild=true
+        run: dotnet build src/Dragonfly/Dragonfly.csproj -c Release -p:Version=${VERSION} -p:ContinuousIntegrationBuild=true
 
       - name: NuGet login (Trusted Publishing)
         uses: NuGet/login@v1
