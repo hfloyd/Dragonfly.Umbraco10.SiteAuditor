@@ -500,6 +500,51 @@ public class SiteAuditorController : UmbracoAuthorizedApiController
 
 	#endregion
 
+	#region GetBlockContentWithValues
+
+	/// /umbraco/backoffice/Dragonfly/SiteAuditor/GetBlockContentWithValues?PropertyAlias=xxx
+	[HttpGet]
+	public IActionResult GetBlockContentWithValues(string PropertyAlias = "", bool PublishedOnly = false, int NodeId = 0, string BlockPropertyAlias = "", string Search = "")
+	{
+		//Setup
+		var pvPath = RazorFilesPath() + "BlockContentWithValuesTable.cshtml";
+		var saService = GetSiteAuditorService();
+
+		//GET DATA TO DISPLAY
+		var status = new StatusMessage(true);
+		var blockValues = saService.GetBlockPropertyValues(PropertyAlias, PublishedOnly, NodeId, BlockPropertyAlias);
+
+		//VIEW DATA 
+		var model = blockValues;
+		var viewData = new Dictionary<string, object>();
+		var standardInfo = GetStandardViewInfo();
+		standardInfo.DefaultSearchString = Search;
+		viewData.Add("StandardInfo", standardInfo);
+		viewData.Add("Status", status);
+		viewData.Add("PropertyAlias", PropertyAlias);
+		viewData.Add("PublishedOnly", PublishedOnly);
+		viewData.Add("NodeId", NodeId);
+		viewData.Add("BlockPropertyAlias", BlockPropertyAlias);
+
+		//RENDER
+		var htmlTask = _ViewRenderService.RenderToStringAsync(this.HttpContext, pvPath, model, viewData);
+		var displayHtml = htmlTask.Result;
+
+		//RETURN AS HTML
+		var result = new HttpResponseMessage()
+		{
+			Content = new StringContent(
+				displayHtml,
+				Encoding.UTF8,
+				"text/html"
+			)
+		};
+
+		return new HttpResponseMessageResult(result);
+	}
+
+	#endregion
+
 	#region GetContentWithValues
 
 	/// /umbraco/backoffice/Dragonfly/SiteAuditor/GetContentWithValues?PropertyAlias=xxx
@@ -529,6 +574,7 @@ public class SiteAuditorController : UmbracoAuthorizedApiController
 
 		//Get matching Property data
 		var contentNodes = saService.GetContentWithProperty(PropertyAlias, PublishedOnly);
+		var blockValues = saService.GetBlockPropertyValues(PropertyAlias, PublishedOnly);
 
 		//VIEW DATA 
 		var model = contentNodes;
@@ -539,6 +585,7 @@ public class SiteAuditorController : UmbracoAuthorizedApiController
 		viewData.Add("Status", status);
 		viewData.Add("PropertyAlias", PropertyAlias);
 		viewData.Add("PublishedOnly", PublishedOnly);
+		viewData.Add("BlockValues", blockValues);
 
 		//RENDER
 		var htmlTask = _ViewRenderService.RenderToStringAsync(this.HttpContext, pvPath, model, viewData);
