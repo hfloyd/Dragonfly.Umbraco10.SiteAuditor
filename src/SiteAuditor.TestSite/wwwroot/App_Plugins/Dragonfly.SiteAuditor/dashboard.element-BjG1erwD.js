@@ -15,7 +15,8 @@ const v = [
       { label: "All Content Nodes", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetAllContentAsHtmlTable" },
       { label: "Only Published", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetAllContentAsHtmlTable?PublishedOnly=true" },
       { label: "Content Nodes For Doctype", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetContentForDoctypeHtml" },
-      { label: "Content Nodes with Property Data", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetContentWithValues" }
+      { label: "Content Nodes with Property Data", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetContentWithValues" },
+      { label: "Content Using an Element Type", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetContentForElementType" }
     ]
   },
   {
@@ -32,8 +33,7 @@ const v = [
     links: [
       { label: "All Document Types", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetAllDocTypesAsHtmlTable" },
       { label: "All DocType Properties", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetAllPropertiesAsHtmlTable" },
-      { label: "Single DocType's Properties", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetPropertiesForDoctypeHtml" },
-      { label: "Content Using an Element Type", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetContentForElementType" }
+      { label: "Single DocType's Properties", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetPropertiesForDoctypeHtml" }
     ]
   },
   {
@@ -189,4 +189,4 @@ export {
   i as DragonflySiteAuditorDashboardElement,
   T as default
 };
-//# sourceMappingURL=dashboard.element-DqXKNLAD.js.map
+//# sourceMappingURL=dashboard.element-BjG1erwD.js.map
