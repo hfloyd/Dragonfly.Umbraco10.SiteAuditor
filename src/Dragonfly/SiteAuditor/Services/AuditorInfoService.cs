@@ -13,6 +13,7 @@ using System.Linq;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.Membership;
 using Umbraco.Cms.Core.Models.PublishedContent;
+using Umbraco.Cms.Core.PublishedCache;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Core.Services.Navigation;
 using Umbraco.Cms.Core.Web;
@@ -28,6 +29,7 @@ public class AuditorInfoService
 	private readonly IUmbracoContextAccessor _umbracoContextAccessor;
 	private readonly ServiceContext _services;
 	private readonly IMediaNavigationQueryService _mediaNavigationQueryService;
+	private readonly IPublishedContentCache _publishedContentCache;
 
 	private readonly UmbracoHelper _umbracoHelper;
 
@@ -36,12 +38,14 @@ public class AuditorInfoService
 		, IHttpContextAccessor contextAccessor
 		, ServiceContext serviceContext
 		, IMediaNavigationQueryService mediaNavigationQueryService
+		, IPublishedContentCache publishedContentCache
 		)
 	{
 
 		_logger = logger;
 		_services = serviceContext;
 		_mediaNavigationQueryService = mediaNavigationQueryService;
+		_publishedContentCache = publishedContentCache;
 
 	_umbracoHelper = contextAccessor.HttpContext!.RequestServices.GetRequiredService<UmbracoHelper>();
 	}
@@ -539,11 +543,46 @@ public class AuditorInfoService
 				{
 					dtInfo.PropertyEditorAlias = dataType.EditorAlias;
 					dtInfo.DatabaseType = dataType.DatabaseType.ToString();
+
+					if (BlockEditorAliases.Contains(dataType.EditorAlias))
+					{
+						dtInfo.PropertyData = GetDraftBlockModel(Node, PropertyAlias) ?? dtInfo.PropertyData;
+					}
 				}
 			}
 		}
 
 		return dtInfo;
+	}
+
+	/// <summary>
+	/// Property editors whose formatted display (DataFormats/BlockList.cshtml, BlockGrid.cshtml) needs a converted block model rather than the raw JSON
+	/// </summary>
+	private static readonly HashSet<string> BlockEditorAliases = new(StringComparer.OrdinalIgnoreCase)
+	{
+		"Umbraco.BlockList",
+		"Umbraco.BlockGrid"
+	};
+
+	/// <summary>
+	/// Gets the converted value (BlockListModel/BlockGridModel) of a property's current (draft) data, using the preview content cache
+	/// </summary>
+	/// <remarks>
+	/// IContent.GetValue() returns the raw JSON string, so without this the formatted block display only works for published content.
+	/// </remarks>
+	/// <returns>The converted value, or null if the draft can't be read from the cache</returns>
+	private object? GetDraftBlockModel(IContent Node, string PropertyAlias)
+	{
+		try
+		{
+			var draftNode = _publishedContentCache.GetById(true, Node.Key);
+			return draftNode?.Value(PropertyAlias);
+		}
+		catch (Exception e)
+		{
+			_logger.LogWarning(e, "SiteAuditor: Unable to get the draft block value of property '{PropertyAlias}' on node #{NodeId}", PropertyAlias, Node.Id);
+			return null;
+		}
 	}
 
 	/// <summary>
