@@ -6,7 +6,14 @@ A collection of tools to extract data about an Umbraco 10 site created by [Heath
 
 ## Versions
 
-This package is designed to work with Umbraco 10+. [View all available versions](https://DragonflyLibraries.com/umbraco-packages/site-auditor/#Versions).
+This package is designed to work with Umbraco 10+. Each package version's major number matches the Umbraco major it targets:
+
+| Umbraco | .NET | SiteAuditor version |
+|---|---|---|
+| 13 | net8.0 | 13.17.0 and later |
+| 10 - 12 | net6.0 / net7.0 | 13.16.0 (the last release for these versions) |
+
+[View all available versions](https://DragonflyLibraries.com/umbraco-packages/site-auditor/#Versions).
 
 ## Installation
 
