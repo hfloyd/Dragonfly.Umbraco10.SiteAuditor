@@ -1,7 +1,11 @@
 name: Release Package
 
-# Publishes the Umbraco 10-13 package (current/v13) to nuget.org when a version tag is pushed,
-# e.g. 13.16.0 or 13.16.1-beta1 (no "v" prefix). The tag is the package version.
+# ARCHIVED BRANCH (archive/v10): the last net6/net7/net8 (Umbraco 10-13) build, frozen at 13.16.0.
+# Normal releases come from current/v13 (13.17.0 and up, net8 only). Only a hotfix for this archived
+# line may be released from here, and it must be a 13.16.x patch above 13.16.0 (e.g. 13.16.1), so it
+# never collides with a current/v13 version. The check below enforces that.
+#
+# Publishes the package to nuget.org when a version tag is pushed (no "v" prefix). The tag is the package version.
 # GitHub runs the workflow file from the tagged commit, so this file must exist on current/v13
 # for tags made there. Publishing uses NuGet Trusted Publishing: no API key is stored. The nuget.org
 # policy is tied to this repository and this file name (release.yml), so renaming the file breaks publishing.
@@ -29,13 +33,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # full history, so the branch check below can see archive/v10's commits
 
-      - name: Check the tag is a 10-13 version
-        # Guards against tagging this branch with a version meant for another current/vNN branch.
+      - name: Check the tag is a 13.16.x hotfix made on archive/v10
+        # This branch is archived. Only 13.16.x patches (above 13.16.0) may be released from it, and only
+        # from a commit on archive/v10. Everything else belongs on current/v13 (13.17.0 and up).
         run: |
-          major="${VERSION%%.*}"
-          if [ "$major" -lt 10 ] || [ "$major" -gt 13 ]; then
-            echo "::error::Tag $VERSION is not a 10-13 version. Tags for other Umbraco majors belong on their own current/vNN branch."
+          if [[ ! "$VERSION" =~ ^13\.16\.([0-9]+)(-.*)?$ ]] || [ "${BASH_REMATCH[1]}" -lt 1 ]; then
+            echo "::error::Tag $VERSION is not a 13.16.x hotfix (13.16.1 or later). archive/v10 is frozen; release from current/v13 instead."
+            exit 1
+          fi
+          git fetch --no-tags origin archive/v10
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo "::error::Tag $VERSION points to a commit that is not on archive/v10."
             exit 1
           fi
 
