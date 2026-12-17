@@ -30,6 +30,7 @@ public class AuditorInfoService
 	private readonly ServiceContext _services;
 	private readonly IMediaNavigationQueryService _mediaNavigationQueryService;
 	private readonly IPublishedContentCache _publishedContentCache;
+	private readonly IIdKeyMap _idKeyMap;
 
 	private readonly UmbracoHelper _umbracoHelper;
 
@@ -39,6 +40,7 @@ public class AuditorInfoService
 		, ServiceContext serviceContext
 		, IMediaNavigationQueryService mediaNavigationQueryService
 		, IPublishedContentCache publishedContentCache
+		, IIdKeyMap idKeyMap
 		)
 	{
 
@@ -46,6 +48,7 @@ public class AuditorInfoService
 		_services = serviceContext;
 		_mediaNavigationQueryService = mediaNavigationQueryService;
 		_publishedContentCache = publishedContentCache;
+		_idKeyMap = idKeyMap;
 
 	_umbracoHelper = contextAccessor.HttpContext!.RequestServices.GetRequiredService<UmbracoHelper>();
 	}
@@ -237,6 +240,16 @@ public class AuditorInfoService
 	#region Node Property Data
 
 	/// <summary>
+	/// Get the Data Type used by a Property Type
+	/// </summary>
+	/// <param name="PropertyType"></param>
+	/// <returns>The Data Type, or null if it can't be found</returns>
+	public IDataType? GetDataType(IPropertyType PropertyType)
+	{
+		return PropertyType.GetDataType(_services.DataTypeService, _idKeyMap);
+	}
+
+	/// <summary>
 	/// Get a NodePropertyDataTypeInfo model for a specified Node and Property Alias
 	/// (Includes information about the Property, Datatype, and the node's property Value)
 	/// </summary>
@@ -301,7 +314,7 @@ public class AuditorInfoService
 					if (matchingProperties.Any())
 					{
 						var propertyType = matchingProperties.First();
-						dataType = umbDataTypeService!.GetDataType(propertyType.DataTypeId);
+						dataType = GetDataType(propertyType);
 
 						dtInfo.DataType = dataType;
 						if (dataType != null)
@@ -319,7 +332,7 @@ public class AuditorInfoService
 						if (matchingCompProperties.Any())
 						{
 							var propertyType = matchingCompProperties.First();
-							dataType = umbDataTypeService!.GetDataType(propertyType.DataTypeId);
+							dataType = GetDataType(propertyType);
 
 							dtInfo.DataType = dataType;
 							if (dataType != null)
@@ -363,7 +376,7 @@ public class AuditorInfoService
 					if (matchingProperties.Any())
 					{
 						var propertyType = matchingProperties.First();
-						dataType = umbDataTypeService!.GetDataType(propertyType.DataTypeId);
+						dataType = GetDataType(propertyType);
 
 						dtInfo.DataType = dataType;
 						if (dataType != null)
@@ -382,7 +395,7 @@ public class AuditorInfoService
 						if (matchingCompProperties.Any())
 						{
 							var propertyType = matchingCompProperties.First();
-							dataType = umbDataTypeService!.GetDataType(propertyType.DataTypeId);
+							dataType = GetDataType(propertyType);
 
 							dtInfo.DataType = dataType;
 							if (dataType != null)
@@ -536,7 +549,7 @@ public class AuditorInfoService
 
 			if (propertyType != null)
 			{
-				dataType = umbDataTypeService!.GetDataType(propertyType.DataTypeId);
+				dataType = GetDataType(propertyType);
 
 				dtInfo.DataType = dataType;
 				if (dataType != null)
@@ -677,7 +690,7 @@ public class AuditorInfoService
 
 			if (propertyType != null)
 			{
-				dataType = umbDataTypeService!.GetDataType(propertyType.DataTypeId);
+				dataType = GetDataType(propertyType);
 
 				dtInfo.DataType = dataType;
 				if (dataType != null)

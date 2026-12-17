@@ -187,9 +187,9 @@ public class SiteAuditorService
 		{
 			nodesList.Add(ThisNode);
 
-			if (ThisNode.Children != null && ThisNode.Children.Any())
+			if (ThisNode.Children().Any())
 			{
-				foreach (var childNode in ThisNode.Children.OrderBy(n => n.SortOrder))
+				foreach (var childNode in ThisNode.Children().OrderBy(n => n.SortOrder))
 				{
 					nodesList.AddRange(LoopNodes(childNode));
 				}
@@ -712,7 +712,7 @@ public class SiteAuditorService
 
 		if (ThisIContent.TemplateId != null)
 		{
-			var template = _Services.FileService!.GetTemplate((int)ThisIContent.TemplateId);
+			var template = GetTemplate((int)ThisIContent.TemplateId);
 			ac.TemplateAlias = template != null ? template.Alias : "[MISSING]";
 		}
 		else
@@ -796,7 +796,7 @@ public class SiteAuditorService
 			ac.NodeUdi = content.ToUdi().ToString();
 			ac.NodeName = content.Name ?? "";
 			ac.NodeContentTypeAlias = content.ContentType.Alias;
-			ac.NodeParentId = content.Parent != null ? content.Parent.Id : 0;
+			ac.NodeParentId = content.Parent()?.Id ?? 0;
 			ac.NodeLevel = content.Level;
 			ac.NodeSortOrder = content.SortOrder;
 			ac.NodeCreateDate = content.CreateDate;
@@ -848,10 +848,10 @@ public class SiteAuditorService
 		nodesList.Add(ThisNode);
 
 
-		var hasChildren = ThisNode.Children != null;
+		var hasChildren = ThisNode.Children() != null;
 		if (hasChildren)
 		{
-			var allChildren = ThisNode.Children!.ToList();
+			var allChildren = ThisNode.Children()!.ToList();
 			foreach (var childNode in allChildren.OrderBy(n => n.SortOrder))
 			{
 				nodesList.AddRange(LoopForIPubMediaNodes(childNode));
@@ -1034,10 +1034,10 @@ public class SiteAuditorService
 		AuditableMedia auditContent = ConvertIPubMediaToAuditableMedia(ThisNode);
 		nodesList.Add(auditContent);
 
-		var hasChildren = ThisNode.Children != null;
+		var hasChildren = ThisNode.Children() != null;
 		if (hasChildren)
 		{
-			var allChildren = ThisNode.Children!.ToList();
+			var allChildren = ThisNode.Children()!.ToList();
 			foreach (var childNode in allChildren.OrderBy(n => n.SortOrder))
 			{
 				nodesList.AddRange(LoopForAuditableMediaNodes(childNode));
@@ -1458,7 +1458,7 @@ public class SiteAuditorService
 		var ap = new AuditableProperty();
 		ap.UmbPropertyType = UmbPropertyType;
 
-		ap.DataType = _Services.DataTypeService!.GetDataType(UmbPropertyType.DataTypeId);
+		ap.DataType = _AuditorInfoService.GetDataType(UmbPropertyType);
 		ap.DataTypeElementTypes = ap.DataType != null ? GetAllDataTypeElementsList(ap.DataType) : new List<string>();
 		ap.DataTypeConfigType = ap.DataType != null && ap.DataType.ConfigurationObject != null
 			? ap.DataType.ConfigurationObject.GetType()
@@ -1554,7 +1554,7 @@ public class SiteAuditorService
 		}
 
 		var list = new List<AuditableDataType>();
-		var datatypes = _Services.DataTypeService!.GetAll();
+		var datatypes = GetAllDataTypeEntities();
 
 		var properties = PropsWithDocTypes();
 
@@ -1584,6 +1584,12 @@ public class SiteAuditorService
 		return list;
 	}
 
+	// Umbraco's data type service is async-only for listing; the reports are built synchronously.
+	private IEnumerable<IDataType> GetAllDataTypeEntities()
+	{
+		return _Services.DataTypeService.GetAllAsync().GetAwaiter().GetResult();
+	}
+
 	private IEnumerable<DataTypesWithElements> GetAllDataTypesWithElements()
 	{
 		if (_AllDataTypesWithElements != null)
@@ -1592,7 +1598,7 @@ public class SiteAuditorService
 		}
 
 		var list = new List<DataTypesWithElements>();
-		var datatypes = _Services.DataTypeService.GetAll();
+		var datatypes = GetAllDataTypeEntities();
 
 		foreach (var dt in datatypes)
 		{
@@ -2029,7 +2035,7 @@ public class SiteAuditorService
 			{
 				if (sId != "-1")
 				{
-					var container = _Services.DataTypeService.GetContainer(Convert.ToInt32(sId));
+					var container = _Services.EntityService.Get(Convert.ToInt32(sId));
 					folders.Add(container.Name);
 				}
 			}
@@ -2061,7 +2067,7 @@ public class SiteAuditorService
 
 	public List<ITemplate> TemplatesNotUsedOnContent()
 	{
-		var allTemplates = _Services.FileService.GetTemplates();
+		var allTemplates = GetAllTemplates();
 		//var allTemplateAliases = _services.FileService.GetTemplates().Select(n => n.Alias).ToList();
 
 		var allContent = GetContentNodes(false);
@@ -2081,7 +2087,7 @@ public class SiteAuditorService
 	public IEnumerable<AuditableTemplate> GetAuditableTemplates()
 	{
 		var list = new List<AuditableTemplate>();
-		var templates = _Services.FileService.GetTemplates();
+		var templates = GetAllTemplates();
 
 		var content = GetContentNodes(false).ToList();
 		var docTypes = GetAllDocTypes().ToList();
@@ -2146,7 +2152,7 @@ public class SiteAuditorService
 			{
 				if (sId != "-1")
 				{
-					var container = _Services.FileService.GetTemplate(Convert.ToInt32(sId));
+					var container = GetTemplate(Convert.ToInt32(sId));
 					folders.Add(container.Name);
 				}
 			}
@@ -2166,7 +2172,7 @@ public class SiteAuditorService
 		string templateAlias = "NONE";
 		if (Content.TemplateId != null)
 		{
-			var template = _Services.FileService.GetTemplate((int)Content.TemplateId);
+			var template = GetTemplate((int)Content.TemplateId);
 			templateAlias = template.Alias;
 		}
 
@@ -2178,11 +2184,22 @@ public class SiteAuditorService
 		string templateAlias = "NONE";
 		if (Content.TemplateId != null)
 		{
-			var template = _Services.FileService.GetTemplate((int)Content.TemplateId);
+			var template = GetTemplate((int)Content.TemplateId);
 			templateAlias = template.Alias;
 		}
 
 		return templateAlias;
+	}
+
+	// Umbraco's template service is async-only; the reports are built synchronously.
+	private ITemplate? GetTemplate(int TemplateId)
+	{
+		return _Services.TemplateService.GetAsync(TemplateId).GetAwaiter().GetResult();
+	}
+
+	private IEnumerable<ITemplate> GetAllTemplates()
+	{
+		return _Services.TemplateService.GetAllAsync().GetAwaiter().GetResult();
 	}
 
 	#endregion
