@@ -48,7 +48,9 @@
     <VersionPrefix>18.0.0</VersionPrefix>
     <VersionSuffix Condition="'$(Configuration)'=='Debug'">prerelease$([System.DateTime]::UtcNow.ToString(`yyyy-MM-dd-HH-mm`))</VersionSuffix>
     <PackageReleaseNotes>
-     First v18 release   
+      First v18 release
+      New: Reports show the formatted Block List/Block Grid contents for all content (draft values), not only for published content (e.g. "Content Using an Element Type" > All Content)
+      Change: "Content Using an Element Type" moved from the Document Types box to the Content box on the dashboard
     </PackageReleaseNotes>
 
     <IncludeSymbols>True</IncludeSymbols>

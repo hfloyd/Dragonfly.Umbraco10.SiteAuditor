@@ -29,6 +29,7 @@ public class AuditorInfoService
 	private readonly IUmbracoContextAccessor _umbracoContextAccessor;
 	private readonly ServiceContext _services;
 	private readonly IMediaNavigationQueryService _mediaNavigationQueryService;
+	private readonly IPublishedContentCache _publishedContentCache;
 	private readonly IIdKeyMap _idKeyMap;
 
 	private readonly UmbracoHelper _umbracoHelper;
@@ -38,6 +39,7 @@ public class AuditorInfoService
 		, IHttpContextAccessor contextAccessor
 		, ServiceContext serviceContext
 		, IMediaNavigationQueryService mediaNavigationQueryService
+		, IPublishedContentCache publishedContentCache
 		, IIdKeyMap idKeyMap
 		)
 	{
@@ -45,6 +47,7 @@ public class AuditorInfoService
 		_logger = logger;
 		_services = serviceContext;
 		_mediaNavigationQueryService = mediaNavigationQueryService;
+		_publishedContentCache = publishedContentCache;
 		_idKeyMap = idKeyMap;
 
 	_umbracoHelper = contextAccessor.HttpContext!.RequestServices.GetRequiredService<UmbracoHelper>();
