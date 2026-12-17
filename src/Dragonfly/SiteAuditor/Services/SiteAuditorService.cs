@@ -1874,7 +1874,6 @@ public class SiteAuditorService
 				//Built-in (v. 13+)
 				case "Umbraco.BlockGrid":
 
-#if NET8_0_OR_GREATER
 					var blockGridConfig = (Umbraco.Cms.Core.PropertyEditors.BlockGridConfiguration)dt.Configuration;//JsonSerializer.Deserialize<UmbracoBlockListConfig>(configJson);
 					if (blockGridConfig != null)
 					{
@@ -1892,12 +1891,6 @@ public class SiteAuditorService
 					}
 					//_Logger.LogWarning(
 					//	$"SiteAuditorService.GetDataTypeElementsList: Unknown Editor '{dt.EditorAlias}' with Config Model {dt.Configuration.ToString()} - needs processing?");
-#else
-					// Fallback for earlier versions
-					_Logger.LogWarning(
-						$"SiteAuditorService.GetDataTypeElementsList: 'Umbraco.BlockGrid' is not supported in this version of Umbraco");
-									
-#endif
 					break;
 
 				//Packages

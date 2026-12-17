@@ -1,6 +1,6 @@
 name: CI
 
-# Builds the Umbraco 10-13 package (net6.0, net7.0, net8.0) on every push to current/v13 and on every
+# Builds the Umbraco 13 package (net8.0) on every push to current/v13 and on every
 # pull request into it. Nothing here publishes anything. The job is named build-and-test to match
 # current/v17's CI, because the "Protect current" ruleset requires a check with that name.
 # v13 has no client (Lit) build. Test projects under src/*.Tests run when they exist.
