@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Project Is
 
-**Dragonfly Umbraco 10+ Site Auditor** — a NuGet package that adds a backoffice dashboard to Umbraco sites, exposing tools for auditing content nodes, media, document types, data types, templates, properties, and logs. The package major version matches the target Umbraco major version (currently v17 = Umbraco 17, .NET 10).
+**Dragonfly Umbraco 10+ Site Auditor** — a NuGet package that adds a backoffice dashboard to Umbraco sites, exposing tools for auditing content nodes, media, document types, data types, templates, properties, and logs. The package major version matches the target Umbraco major version (this branch: v18 = Umbraco 18, .NET 10).
 
 ## Solution Structure
 
@@ -63,7 +63,7 @@ Static files that must ship with the bundle (e.g. the `Dragonfly-SiteAuditor-128
 
 The built output in `wwwroot/` is committed. CI rebuilds it and fails if it differs (source maps excepted), so always commit the result of `npm run build` with any change under `Client/src` or `Client/public`.
 
-The `generate-client` script fetches the swagger JSON from the running test site at `https://localhost:44394/umbraco/swagger/dragonflysiteauditorui/swagger.json` and runs `@hey-api/openapi-ts`. All files in `src/Dragonfly/Client/src/api/` ending in `.gen.ts` are auto-generated — do not edit them directly.
+The `generate-client` script fetches the OpenAPI JSON from the running test site at `https://localhost:44394/umbraco/openapi/dragonflysiteauditorui.json` and runs `@hey-api/openapi-ts`. All files in `src/Dragonfly/Client/src/api/` ending in `.gen.ts` are auto-generated — do not edit them directly.
 
 The TestSite `.csproj` has a `CopyAppPlugins` target that copies both:
 - `Dragonfly/App_Plugins/` → `SiteAuditor.TestSite/App_Plugins/` (Razor views, lang, manifests — content root)
@@ -95,9 +95,9 @@ Two distinct API surfaces in `WebApi/`:
 
    Authorization is checked manually via `IsBackOfficeAuthorizedAsync()` (inherited from `DragonflyApiControllerBase`), returning an HTML error snippet with HTTP 401 when not logged in. The reports open in a new browser tab as plain GET requests, which carry no backoffice bearer token, so the signed-in user is read from the SiteAuditor report cookie (`WebApi/ReportAuthentication.cs`). That cookie is signed in whenever Umbraco's OpenIddict server issues or refreshes a backoffice token, cleared when the token is revoked, and only sent to `/umbraco/backoffice/Dragonfly`. `BackofficeUserAccessor.GetBackofficeUserAsync()` is the single place that decides who is signed in.
 
-2. **`SiteAuditorBackofficeUIApiController`** — the Umbraco-native backoffice UI API. Uses `[BackOfficeRoute("dragonflysiteauditorui/api/v{version:apiVersion}")]` and `[Authorize(Policy = AuthorizationPolicies.SectionAccessSettings)]`. Exposed under the `dragonflysiteauditorui` Swagger document. Currently has example endpoints (`ping`, `whatsTheTimeMrWolf`, `whatsMyName`, `whoAmI`). This is the API the TypeScript client communicates with.
+2. **`SiteAuditorBackofficeUIApiController`** — the Umbraco-native backoffice UI API. Uses `[BackOfficeRoute("dragonflysiteauditorui/api/v{version:apiVersion}")]` and `[Authorize(Policy = AuthorizationPolicies.SectionAccessSettings)]`. Exposed under the `dragonflysiteauditorui` OpenAPI document. Currently has example endpoints (`ping`, `whatsTheTimeMrWolf`, `whatsMyName`, `whoAmI`). This is the API the TypeScript client communicates with.
 
-A separate `SiteAuditorApiComposer` in `WebApi/SiteAuditorApiConfig.cs` registers the Swagger `SwaggerGenOptions` for the `dragonflysiteauditorui` document.
+`SetupComposer` registers the `dragonflysiteauditorui` OpenAPI document with `AddBackOfficeOpenApiDocument` (Umbraco 18 no longer uses Swashbuckle). A separate `SiteAuditorApiComposer` in `WebApi/SiteAuditorApiConfig.cs` registers the `DragonflySiteAuditor` document for the HTML report controller. Both use the action name as the operation ID.
 
 ### Razor Views
 
@@ -135,7 +135,7 @@ All Umbraco and Dragonfly dependency versions for the package are centrally mana
 The backoffice UI extension uses:
 - **Lit** (`@umbraco-cms/backoffice/external/lit`) for web components
 - **Vite** for bundling
-- **`@hey-api/openapi-ts`** for generating the typed API client from the Swagger spec
+- **`@hey-api/openapi-ts`** for generating the typed API client from the OpenAPI spec
 
 The entry point (`src/entrypoints/entrypoint.ts`) wires the generated API client to Umbraco's `UMB_AUTH_CONTEXT` so all API calls are authenticated automatically.
 

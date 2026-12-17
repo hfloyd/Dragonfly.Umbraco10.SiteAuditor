@@ -5,19 +5,11 @@ namespace Dragonfly.SiteAuditor;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.OpenApi;
 
-using Swashbuckle.AspNetCore.SwaggerGen;
-
-using Umbraco.Cms.Api.Management.OpenApi;
 using Umbraco.Cms.Api.Common.OpenApi;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
-
-using Microsoft.OpenApi;
-using Microsoft.AspNetCore.Mvc.ApiExplorer;
-using Microsoft.AspNetCore.Mvc.Controllers;
-using Asp.Versioning;
 
 using Dragonfly.SiteAuditor.Models;
 using Dragonfly.SiteAuditor.Services;
@@ -62,72 +54,37 @@ internal class SiteAuditorApiRouteAttribute : RouteAttribute
 	{ }//"{SiteAuditorApiConfig.ProjectAlias}/api/v{SiteAuditorApiConfig.ApiVersion}/{RoutePath.TrimStart('/')}"
 }
 
-internal class ConfigureSiteAuditorApiSwaggerGenOptions : IConfigureOptions<SwaggerGenOptions>
+internal static class SiteAuditorOpenApiOperationIds
 {
-	public void Configure(SwaggerGenOptions options)
-	{
-		// Related documentation:
-		// https://docs.umbraco.com/umbraco-cms/tutorials/creating-a-backoffice-api
-		// https://docs.umbraco.com/umbraco-cms/tutorials/creating-a-backoffice-api/adding-a-custom-swagger-document
-		// https://docs.umbraco.com/umbraco-cms/tutorials/creating-a-backoffice-api/versioning-your-api
-		// https://docs.umbraco.com/umbraco-cms/tutorials/creating-a-backoffice-api/access-policies
-
-		// Configure the Swagger generation options
-		// Add in a new Swagger API document solely for our own package that can be browsed via Swagger UI
-		// Along with having a generated swagger JSON file that we can use to auto generate a TypeScript client
-		options.SwaggerDoc(
-			SiteAuditorApiConfig.ProjectAlias,
-			new OpenApiInfo
-			{
-				Title = $"{SiteAuditorApiConfig.ProjectDisplayName} API",
-				Version = $"{SiteAuditorApiConfig.ApiVersion}",
-				// Contact = new OpenApiContact
-				// {
-				//     Name = "Some Developer",
-				//     Email = "you@company.com",
-				//     Url = new Uri("https://company.com")
-				// }
-			}
-		);
-
-		// Enable Umbraco authentication for Swagger document
-		// PR: https://github.com/umbraco/Umbraco-CMS/pull/15699
-		//options.OperationFilter<SiteSpecificApiOperationSecurityFilter>();
-
-	}
-}
-
-public class SiteAuditorApiOperationHandler : OperationIdHandler
-{
-	// This is used to generate nice operation IDs in our swagger json file
+	// This is used to generate nice operation IDs in our OpenAPI json file
 	// So that the generated TypeScript client has nice method names and not too verbose
-	// https://docs.umbraco.com/umbraco-cms/tutorials/creating-a-backoffice-api/umbraco-schema-and-operation-ids#operation-ids
-
-	public SiteAuditorApiOperationHandler(IOptions<ApiVersioningOptions> apiVersioningOptions) : base(apiVersioningOptions)
+	internal static void UseActionNames(OpenApiOptions options)
 	{
+		options.AddOperationTransformer((operation, context, cancellationToken) =>
+		{
+			if (context.Description.ActionDescriptor.RouteValues.TryGetValue("action", out var action) && action is not null)
+			{
+				operation.OperationId = action;
+			}
+
+			return Task.CompletedTask;
+		});
 	}
-
-	protected override bool CanHandle(ApiDescription apiDescription, ControllerActionDescriptor controllerActionDescriptor)
-	{
-		return controllerActionDescriptor.ControllerTypeInfo.Namespace?.StartsWith(SiteAuditorApiConfig.ProjectNamespace, comparisonType: StringComparison.InvariantCultureIgnoreCase) is true;
-	}
-
-	public override string Handle(ApiDescription apiDescription) => $"{apiDescription.ActionDescriptor.RouteValues["action"]}";
-}
-
-internal class SiteSpecificApiOperationSecurityFilter : BackOfficeSecurityRequirementsOperationFilterBase
-{
-	protected override string ApiName => SiteAuditorApiConfig.ProjectAlias;
 }
 
 public class SiteAuditorApiComposer : IComposer
 {
 	public void Compose(IUmbracoBuilder builder)
 	{
-		// Register operation ID handler for Swagger
-		//	builder.Services.AddSingleton<IOperationIdHandler, SiteSpecificApiOperationHandler>();
+		// Related documentation:
+		// https://docs.umbraco.com/umbraco-cms/tutorials/creating-a-backoffice-api
+		// https://docs.umbraco.com/umbraco-cms/tutorials/creating-a-backoffice-api/versioning-your-api
+		// https://docs.umbraco.com/umbraco-cms/tutorials/creating-a-backoffice-api/access-policies
 
-
-		builder.Services.ConfigureOptions<ConfigureSiteAuditorApiSwaggerGenOptions>();
+		// Add in a new OpenAPI document solely for our own package that can be browsed via the backoffice OpenAPI UI
+		// (/umbraco/openapi/DragonflySiteAuditor.json). The report actions check backoffice authentication themselves.
+		builder.AddBackOfficeOpenApiDocument(SiteAuditorApiConfig.ProjectAlias, doc => doc
+			.WithTitle($"{SiteAuditorApiConfig.ProjectDisplayName} API")
+			.ConfigureOpenApiOptions(SiteAuditorOpenApiOperationIds.UseActionNames));
 	}
 }

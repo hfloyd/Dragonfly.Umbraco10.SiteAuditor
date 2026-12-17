@@ -194,7 +194,7 @@
 				</td>
 
 				@* //ParentID*@
-				<td>@(node.UmbPublishedNode.Parent != null ? node.UmbPublishedNode.Parent.Id : 0)</td>
+				<td>@(node.UmbPublishedNode.Parent()?.Id ?? 0)</td>
 
 				@* //Create Date*@
 				<td>
