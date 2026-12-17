@@ -25,6 +25,7 @@ const AUDIT_SECTIONS: AuditSection[] = [
       { label: "Only Published", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetAllContentAsHtmlTable?PublishedOnly=true" },
       { label: "Content Nodes For Doctype", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetContentForDoctypeHtml" },
       { label: "Content Nodes with Property Data", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetContentWithValues" },
+      { label: "Content Using an Element Type", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetContentForElementType" },
     ],
   },
   {
@@ -42,7 +43,6 @@ const AUDIT_SECTIONS: AuditSection[] = [
       { label: "All Document Types", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetAllDocTypesAsHtmlTable" },
       { label: "All DocType Properties", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetAllPropertiesAsHtmlTable" },
       { label: "Single DocType's Properties", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetPropertiesForDoctypeHtml" },
-      { label: "Content Using an Element Type", href: "/umbraco/backoffice/Dragonfly/SiteAuditor/GetContentForElementType" },
     ],
   },
   {
