@@ -23,7 +23,7 @@
 
     <!--Other Packages-->
     <PackageVersion Include="Dragonfly.Net6" Version="2.3.0" />
-    <PackageVersion Include="Dragonfly.Umbraco10" Version="2.1.0" />
+    <PackageVersion Include="Dragonfly.Umbraco10" Version="18.0.0" />
     <PackageVersion Include="Serilog.Formatting.Compact.Reader" Version="4.0.0" />
 
 
